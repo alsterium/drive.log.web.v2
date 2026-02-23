@@ -1,0 +1,33 @@
+# プロジェクト名を変更すること
+name = "my-opennext-app"
+main = ".open-next/worker.js"
+compatibility_date = "2026-01-02"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+# --- D1 Database (必要に応じてコメント解除) ---
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "my_database"
+# database_id = "YOUR_DATABASE_ID"
+# preview_database_id = "YOUR_PREVIEW_DATABASE_ID"
+
+# --- KV Namespace (必要に応じてコメント解除) ---
+# [[kv_namespaces]]
+# binding = "KV"
+# id = "YOUR_KV_NAMESPACE_ID"
+
+# --- R2 Bucket (必要に応じてコメント解除) ---
+# [[r2_buckets]]
+# binding = "R2"
+# bucket_name = "my-bucket"
+
+# --- Environment Variables ---
+# [vars]
+# EXAMPLE_VAR = "value"
+
+# --- Secrets (wrangler secret put で設定) ---
+# BETTER_AUTH_SECRET, API_KEY, etc.
