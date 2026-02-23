@@ -1,58 +1,264 @@
-# PRD (Product Requirements Document)
+# PRD: Drive.log ランディングページ v2
 
 ## プロジェクト概要
 
-- 名前: (プロジェクト名)
-- 目的: (プロジェクトの目的を記述する)
+- 名前: Drive.log Web v2
+- 目的: Drive.log v2 iOS アプリのプロモーション用ランディングページを、v1サイトからフルリメイク。デザインは踏襲せず、最適な体験を提供する新デザインで再構成する。
+- プロモーション対象アプリ: Drive.log v2 (iOS) — https://apps.apple.com/us/app/drive-log/id6748684990
 
 ## 技術スタック
 
-### フロントエンド/サーバー
+### フロントエンド
 
-- Next.js (App Router) + TypeScript
-- Cloudflare Workers (OpenNext) デプロイ
+- Next.js 16+ (App Router) + TypeScript
+- CSS Modules + CSS Custom Properties（グローバルスタイル）— Tailwind/shadcn は不使用
+- Server Components をデフォルト、`"use client"` は必要な場合のみ
+- SSG 互換（全ページ静的生成可能）
+- レスポンシブ対応（モバイル、タブレット、デスクトップ）
+- prefers-color-scheme によるダークモード対応
+
+### デプロイ
+
+- Cloudflare Workers (OpenNext)
 - pnpm パッケージマネージャ
-
-### バックエンド
-
-- Cloudflare Workers (サーバーレス, OpenNext)
-- (使用するバインディング: D1 / KV / R2 等)
 
 ### テスト
 
 - Vitest + React Testing Library
 
+## ページ構成
+
+### 1. ランディングページ (`/`)
+
+SSG 静的生成。Server Component で翻訳データを切り替え不可なため、言語切替は Client Component で実装。
+
+**セクション構成（上から順）:**
+
+1. **Header** — ロゴ + ナビゲーション（セクション内スクロール） + 言語切替（JA/EN）
+2. **Hero** — キャッチコピー + アプリ概要 + App Store ダウンロードボタン + ダミースクリーンショット
+3. **Core Features** — 3カラムレイアウトで3つの主要機能を紹介
+4. **Feature Showcase** — 6つの機能を交互レイアウト（画像左/右交互）で紹介
+5. **Screenshots** — アプリスクリーンショットのカルーセル（ダミー画像）
+6. **Pricing** — Free vs Premium の2カラム比較テーブル
+7. **Download CTA** — App Store ダウンロードへの最終誘導
+8. **Footer** — コピーライト + プライバシーポリシー/利用規約リンク + サポートリンク
+
+### 2. プライバシーポリシー (`/privacy`)
+
+- v1サイトの翻訳テキストをそのまま移行（文言変更禁止）
+- JA/EN 言語切替対応
+- 簡素なレイアウト（ヘッダー + コンテンツ + フッター）
+
+### 3. 利用規約 (`/terms`)
+
+- v1サイトの翻訳テキストをそのまま移行（文言変更禁止）
+- JA/EN 言語切替対応
+- 簡素なレイアウト（ヘッダー + コンテンツ + フッター）
+
+## ファイル構成
+
+```
+app/
+├── layout.tsx                    # RootLayout（フォント、メタデータ、グローバルCSS）
+├── page.tsx                      # LP ページ（Server Component wrapper）
+├── page.module.css               # LP ページスタイル
+├── globals.css                   # CSS Custom Properties + リセット + ダークモード
+├── privacy/
+│   ├── page.tsx                  # プライバシーポリシーページ
+│   └── page.module.css
+├── terms/
+│   ├── page.tsx                  # 利用規約ページ
+│   └── page.module.css
+├── _components/
+│   ├── Header/
+│   │   ├── Header.tsx
+│   │   └── Header.module.css
+│   ├── Hero/
+│   │   ├── Hero.tsx
+│   │   └── Hero.module.css
+│   ├── CoreFeatures/
+│   │   ├── CoreFeatures.tsx
+│   │   └── CoreFeatures.module.css
+│   ├── FeatureShowcase/
+│   │   ├── FeatureShowcase.tsx
+│   │   └── FeatureShowcase.module.css
+│   ├── Screenshots/
+│   │   ├── Screenshots.tsx
+│   │   └── Screenshots.module.css
+│   ├── Pricing/
+│   │   ├── Pricing.tsx
+│   │   └── Pricing.module.css
+│   ├── DownloadCTA/
+│   │   ├── DownloadCTA.tsx
+│   │   └── DownloadCTA.module.css
+│   ├── Footer/
+│   │   ├── Footer.tsx
+│   │   └── Footer.module.css
+│   └── LanguageSwitcher/
+│       ├── LanguageSwitcher.tsx
+│       └── LanguageSwitcher.module.css
+├── _lib/
+│   └── translations.ts           # 全翻訳データ（JA/EN）
+└── _types/
+    └── index.ts                  # 型定義
+```
+
 ## 機能仕様
 
-（各機能をページ/エンドポイント単位で記述する）
+### Header
 
-### 1. ページ名 (URL)
+- ロゴ（アプリアイコン + "Drive.log" テキスト） — ダミーアイコン使用
+- ナビゲーションリンク: About / Features / Pricing / Download（セクション内スクロール）
+- 言語切替ボタン（JA ↔ EN）
+- スクロール時に背景半透明 + backdrop-blur のスティッキーヘッダー
+- モバイル: ハンバーガーメニュー
 
-- 目的:
-- 機能:
-  - 機能A
-  - 機能B
-- UX:
+### Hero
 
-### 2. API エンドポイント
+- メインキャッチコピー + サブタイトル
+- アプリ説明文
+- App Store ダウンロードボタン（リンク先: https://apps.apple.com/us/app/drive-log/id6748684990）
+- アプリスクリーンショット（ダミー画像: 390x844px のプレースホルダー）
+- iOS 18.5+ 対応バッジ
 
-- `GET /api/xxx` - 説明
-- `POST /api/xxx` - 説明
+### Core Features（3カラム）
 
-## データベース設計
+3つの主要機能をカードで紹介:
 
-（テーブル定義をここに記述する）
+1. **ワンタップ記録**
+   - ワンタップで記録開始/停止
+   - バックグラウンドGPS追跡
+   - Live Activity（Dynamic Island）対応
+   - 一時停止/再開機能
+
+2. **高度なルート編集**
+   - ルートトリミング
+   - 複数ルート結合
+   - GPS補間機能
+   - 精密な編集ツール
+
+3. **包括的な分析**
+   - 速度/高度/距離のグラフ
+   - 速度カラーリングによるルート表示
+   - 写真ピンのマップ表示
+   - インタラクティブなデータ視覚化
+
+### Feature Showcase（6機能、交互レイアウト）
+
+各機能: タイトル + 説明文 + ダミースクリーンショット（交互配置）
+
+1. **エクスポート & 共有** — GPX/KML/CSV/JSON エクスポート、データ削減オプション
+2. **プラットフォーム統合** — ウィジェット、Siri ショートカット、Live Activity
+3. **スマート整理** — タグシステム（プリセット + カスタム）、検索、フィルタ、ソート
+4. **地図表示** — 標準/衛星/ハイブリッド、交通情報、フルスクリーン、計測モード
+5. **リアルタイムトラッキング** — バックグラウンド記録、省電力、速度・距離リアルタイム表示
+6. **多言語対応** — JA、EN、zh-Hans、zh-Hant の4言語サポート
+
+### Screenshots カルーセル
+
+- 5〜8枚のダミースクリーンショット（390x844px プレースホルダー）
+- 横スクロールカルーセル（CSS scroll-snap）
+- 自動再生なし、手動スクロール
+
+### Pricing
+
+2カラム比較テーブル:
+
+**Free プラン:**
+- ルート記録（3ルートまで）
+- 基本的な地図表示
+- 基本的な分析
+
+**Premium プラン（¥200/月 or $1.99/月）:**
+- 無制限ルート記録
+- 全エクスポート形式
+- 高度なルート編集（トリミング、結合、補間）
+- ウィジェット & Siri ショートカット
+- Live Activity
+- 高度な分析 & グラフ
+- タグ & 整理機能
+- 14日間無料トライアル
+
+### Download CTA
+
+- 大きなApp Storeボタン
+- 動作要件: iOS 18.5以降
+- 無料ダウンロード訴求
+
+### Footer
+
+- © 2025 Drive.log. All rights reserved.
+- プライバシーポリシーリンク (`/privacy`)
+- 利用規約リンク (`/terms`)
+- サポートリンク
+
+## 翻訳データ
+
+### ランディングページ翻訳
+
+全テキストを `app/_lib/translations.ts` に集約。型安全な翻訳オブジェクト。
+
+**日本語 (JA):**
+- Hero: 「Drive.log」「すべてのドライブを、記録に残す」「ワンタップで記録開始。GPSルート、速度、高度を自動記録し、あなたのドライブ体験を永続的に保存します。」
+- Core Features: 上記3機能の日本語テキスト
+- Feature Showcase: 上記6機能の日本語テキスト
+- Pricing: 上記プラン比較の日本語テキスト
+- Download CTA: 「今すぐDrive.logをダウンロード」「App Storeでダウンロード」「iOS 18.5以降が必要」「無料ダウンロード」
+- Footer: 「プライバシーポリシー」「利用規約」「サポート」
+- Navigation: 「概要」「機能」「料金」「ダウンロード」
+
+**英語 (EN):**
+- Hero: "Drive.log" "Every Drive, Documented" "Start recording with one tap. Automatically track GPS routes, speed, and altitude to preserve your driving experiences forever."
+- Core Features: 上記3機能の英語テキスト
+- Feature Showcase: 上記6機能の英語テキスト
+- Pricing: 上記プラン比較の英語テキスト
+- Download CTA: "Download Drive.log Now" "Download on the App Store" "Requires iOS 18.5 or later" "Free Download"
+- Footer: "Privacy Policy" "Terms of Service" "Support"
+- Navigation: "About" "Features" "Pricing" "Download"
+
+### プライバシーポリシー翻訳
+
+v1サイト（`drive.log.web/app/privacy/page.tsx`）の `translations` オブジェクトをそのまま移行。
+セクション: intro, collected, usage, sharing, storage, rights, security, cookies, children, international, changes, contact
+
+### 利用規約翻訳
+
+v1サイト（`drive.log.web/app/terms/page.tsx`）の `translations` オブジェクトをそのまま移行。
+セクション: intro, service, subscription, license, prohibited, disclaimer, privacy, changes, governing, contact
+
+## 画像・アセット
+
+すべてダミー画像を使用:
+- アプリアイコン: 64x64px グレー/ブルー系プレースホルダー（`/public/images/app-icon-placeholder.svg`）
+- Hero スクリーンショット: 390x844px（`/public/images/hero-screenshot-placeholder.svg`）
+- Feature Showcase 画像: 390x844px x 6枚（`/public/images/feature-{1-6}-placeholder.svg`）
+- Screenshots カルーセル: 390x844px x 6枚（`/public/images/screenshot-{1-6}-placeholder.svg`）
+
+SVG プレースホルダーとして実装し、後から実画像に差し替え可能にする。
 
 ## UI/UX要件
 
-- デザインテーマ:
-- レスポンシブ対応: モバイル、タブレット、デスクトップ
-- アクセシビリティ: WAI-ARIA
+- デザインテーマ: モダン、ミニマル、プロダクト訴求に最適化されたLP
+- カラー: ブルー系統をベース（アプリのアイデンティティに合致）
+- タイポグラフィ: system-ui ベース、見出しは太め
+- アニメーション: 控えめなスクロールアニメーション（CSS のみ、JS アニメーションライブラリ不使用）
+- レスポンシブ: モバイルファースト
+- アクセシビリティ: WAI-ARIA、セマンティックHTML、キーボードナビゲーション
+- ダークモード: `prefers-color-scheme` による自動切替 + CSS Custom Properties
 
-## セキュリティ要件
+## 制約事項
 
-（認証、CORS、入力バリデーション等のセキュリティ方針）
+- プライバシーポリシー/利用規約のテキストは一切変更不可（v1からそのまま移行）
+- アプリに関する記述（機能説明等）は変更・追加可能
+- 画像は全てダミー（SVGプレースホルダー）— 後から実画像に差し替え
+- CSS Modules + グローバルCSS のみ（Tailwind, styled-components 等は不使用）
+- SSG互換（動的なサーバーサイド処理なし）
+- 外部UIライブラリ不使用（shadcn/ui, MUI 等）
+- pnpm でパッケージ管理
 
 ## 非機能要件
 
-（パフォーマンス、可用性、スケーラビリティ等）
+- Lighthouse Performance スコア 90+
+- 初回ロード < 100KB (JS)
+- 全画像は SVG プレースホルダー or next/image で最適化
+- SEO: メタタグ、OGP、構造化データ
