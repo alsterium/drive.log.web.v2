@@ -1,22 +1,25 @@
 {
   "models": {
     "main": {
-      "provider": "codex-cli",
-      "modelId": "gpt-5.2",
+      "provider": "openai-compatible",
+      "modelId": "claude-sonnet-4.6",
       "maxTokens": 128000,
-      "temperature": 0.2
+      "temperature": 0.2,
+      "baseURL": "https://api.githubcopilot.com"
     },
     "research": {
-      "provider": "codex-cli",
-      "modelId": "gpt-5.2",
+      "provider": "openai-compatible",
+      "modelId": "claude-sonnet-4.6",
       "maxTokens": 128000,
-      "temperature": 0.1
+      "temperature": 0.1,
+      "baseURL": "https://api.githubcopilot.com"
     },
     "fallback": {
-      "provider": "codex-cli",
-      "modelId": "gpt-5.2",
+      "provider": "openai-compatible",
+      "modelId": "claude-sonnet-4.6",
       "maxTokens": 128000,
-      "temperature": 0.2
+      "temperature": 0.2,
+      "baseURL": "https://api.githubcopilot.com"
     }
   },
   "global": {
