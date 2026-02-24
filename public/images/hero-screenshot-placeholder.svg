@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-label="Drive.log Hero Screenshot">
+  <rect width="390" height="844" fill="#f8fafc"/>
+  <rect x="8" y="8" width="374" height="828" rx="24" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <rect x="8" y="8" width="374" height="44" rx="12" fill="#2563eb"/>
+  <rect x="8" y="52" height="12" width="374" fill="#2563eb"/>
+  <rect x="24" y="80" width="342" height="140" rx="8" fill="#dbeafe"/>
+  <rect x="24" y="232" width="342" height="80" rx="8" fill="#bfdbfe"/>
+  <rect x="24" y="324" width="160" height="80" rx="8" fill="#dbeafe"/>
+  <rect x="200" y="324" width="166" height="80" rx="8" fill="#bfdbfe"/>
+  <rect x="24" y="416" width="342" height="200" rx="8" fill="#eff6ff"/>
+  <rect x="8" y="776" width="374" height="68" rx="12" fill="#1e40af"/>
+  <text x="195" y="660" fill="#475569" font-size="18" font-family="system-ui" text-anchor="middle" dominant-baseline="central">Drive.log Screenshot</text>
+</svg>

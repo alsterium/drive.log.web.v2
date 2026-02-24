@@ -1,0 +1,59 @@
+.section {
+  padding: var(--spacing-section) 0;
+  background: var(--color-bg-secondary);
+  overflow: hidden;
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.carousel {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 1rem 1.5rem 2rem;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  /* 左右に padding をつけ、中央の画像がセンターに見えるようにする */
+  padding-left: max(1.5rem, calc((100vw - 280px) / 2));
+  padding-right: max(1.5rem, calc((100vw - 280px) / 2));
+}
+
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  scroll-snap-align: center;
+  flex: 0 0 auto;
+  width: 260px;
+  border-radius: var(--border-radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.slide:hover {
+  transform: scale(1.02);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.image {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .slide {
+    width: 280px;
+  }
+}

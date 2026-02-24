@@ -1,0 +1,42 @@
+"use client";
+
+import Image from "next/image";
+import { useLanguage } from "@/app/_lib/languageContext";
+import { getTranslations } from "@/app/_lib/translations";
+import styles from "./Hero.module.css";
+
+export default function Hero() {
+  const { lang } = useLanguage();
+  const t = getTranslations(lang).hero;
+
+  return (
+    <section id="about" className={styles.hero}>
+      <div className={`container ${styles.content}`}>
+        <div className={styles.text}>
+          <h1 className={styles.tagline}>{t.tagline}</h1>
+          <p className={styles.description}>{t.description}</p>
+          <a
+            href="https://apps.apple.com/us/app/drive-log/id6748684990"
+            className={styles.appStoreBtn}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.downloadBtn}
+          >
+            {t.downloadBtn}
+          </a>
+          <p className={styles.badge}>{t.badge}</p>
+        </div>
+        <div className={styles.screenshot}>
+          <Image
+            src="/images/hero-screenshot-placeholder.svg"
+            alt="Drive.log app screenshot"
+            width={390}
+            height={844}
+            priority
+            className={styles.screenshotImg}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
