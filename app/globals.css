@@ -37,16 +37,16 @@ html {
    ============================================================ */
 :root {
   /* Colors */
-  --color-primary: #2563eb;
-  --color-primary-dark: #1d4ed8;
-  --color-primary-light: #3b82f6;
+  --color-primary: #1a1a1a;
+  --color-primary-dark: #000000;
+  --color-primary-light: #404040;
   --color-bg: #ffffff;
-  --color-bg-secondary: #f8fafc;
-  --color-text: #0f172a;
-  --color-text-secondary: #475569;
-  --color-border: #e2e8f0;
+  --color-bg-secondary: #f5f5f5;
+  --color-text: #0d0d0d;
+  --color-text-secondary: #5a5a5a;
+  --color-border: #e0e0e0;
   --color-card-bg: #ffffff;
-  --color-header-bg: rgba(255, 255, 255, 0.85);
+  --color-header-bg: rgba(255, 255, 255, 0.88);
 
   /* Typography */
   --font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -81,13 +81,16 @@ html {
    ============================================================ */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #0f172a;
-    --color-bg-secondary: #1e293b;
-    --color-text: #f1f5f9;
-    --color-text-secondary: #94a3b8;
-    --color-border: #334155;
-    --color-card-bg: #1e293b;
-    --color-header-bg: rgba(15, 23, 42, 0.85);
+    --color-primary: #f0f0f0;
+    --color-primary-dark: #ffffff;
+    --color-primary-light: #d0d0d0;
+    --color-bg: #0d0d0d;
+    --color-bg-secondary: #1a1a1a;
+    --color-text: #f5f5f5;
+    --color-text-secondary: #a0a0a0;
+    --color-border: #2e2e2e;
+    --color-card-bg: #1a1a1a;
+    --color-header-bg: rgba(13, 13, 13, 0.88);
   }
 }
 

@@ -1,7 +1,13 @@
 .section {
   padding: var(--spacing-section) 0;
-  background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+  background: linear-gradient(135deg, #1a1a1a 0%, #3a3a3a 100%);
   color: white;
+}
+
+@media (prefers-color-scheme: dark) {
+  .section {
+    background: linear-gradient(135deg, #1f1f1f 0%, #303030 100%);
+  }
 }
 .inner {
   text-align: center;
@@ -39,7 +45,7 @@
 .btn {
   display: inline-block;
   background: white;
-  color: var(--color-primary-dark);
+  color: #000000;
   font-size: var(--font-size-lg);
   font-weight: 700;
   padding: 1rem 2.5rem;
