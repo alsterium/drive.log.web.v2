@@ -36,14 +36,14 @@ export default function Pricing() {
                   </li>
                 ))}
               </ul>
-              <a
-                href="https://apps.apple.com/us/app/drive-log/id6748684990"
-                className={`${styles.cta} ${plan.highlighted ? styles.ctaPrimary : styles.ctaSecondary}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {plan.cta}
-              </a>
+              {/* <a */}
+              {/*   href="https://apps.apple.com/us/app/drive-log/id6748684990" */}
+              {/*   className={`${styles.cta} ${plan.highlighted ? styles.ctaPrimary : styles.ctaSecondary}`} */}
+              {/*   target="_blank" */}
+              {/*   rel="noopener noreferrer" */}
+              {/* > */}
+              {/*   {plan.cta} */}
+              {/* </a> */}
             </div>
           ))}
         </div>
