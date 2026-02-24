@@ -3,7 +3,6 @@
   background: var(--color-bg);
 }
 
-
 .title {
   font-size: var(--font-size-3xl);
   font-weight: 700;
@@ -34,11 +33,53 @@
 
 .imageWrap {
   position: relative;
-  border-radius: var(--border-radius-xl);
-  overflow: hidden;
-  box-shadow: var(--shadow-lg);
+  /* iPhone 16 Frame */
+  border-radius: 2.5rem;
+  padding: 10px;
+  background: linear-gradient(135deg, #e3e3e3 0%, #d1d1d1 50%, #ebebeb 100%);
+  box-shadow:
+    inset 0 0 3px rgba(255, 255, 255, 0.6),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.1),
+    0 15px 30px -10px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(0, 0, 0, 0.05);
   max-width: 280px;
   margin: 0 auto;
+  z-index: 1;
+  overflow: visible; /* Allow side buttons to protrude */
+}
+
+/* Screen inner wrapper — handles overflow clipping separately from buttons */
+.screen {
+  border-radius: 2rem;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px #1a1a1a; /* Inner black bezel */
+}
+
+/* Side Buttons (Action & Volume - Left) */
+.imageWrap::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 100px;
+  width: 2px;
+  height: 20px; /* Action Button */
+  background: #bfbfbf;
+  border-radius: 3px 0 0 3px;
+  box-shadow:
+    0 40px 0 0 #bfbfbf,
+    0 90px 0 0 #bfbfbf; /* Volume Buttons */
+}
+
+/* Side Button (Power - Right) */
+.imageWrap::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: 130px;
+  width: 2px;
+  height: 60px; /* Power Button */
+  background: #bfbfbf;
+  border-radius: 0 3px 3px 0;
 }
 
 .image {
@@ -73,6 +114,32 @@
   color: var(--color-text-secondary);
   line-height: 1.7;
   font-size: var(--font-size-lg);
+}
+
+@media (prefers-color-scheme: dark) {
+  .imageWrap {
+    background: linear-gradient(135deg, #444444 0%, #2a2a2a 50%, #3a3a3a 100%);
+    box-shadow:
+      inset 0 0 3px rgba(255, 255, 255, 0.1),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+      0 15px 30px -10px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(0, 0, 0, 0.5);
+  }
+
+  .imageWrap::before {
+    background: #3a3a3a;
+    box-shadow:
+      0 40px 0 0 #3a3a3a,
+      0 90px 0 0 #3a3a3a;
+  }
+
+  .imageWrap::after {
+    background: #3a3a3a;
+  }
+
+  .screen {
+    box-shadow: 0 0 0 3px #000;
+  }
 }
 
 @media (max-width: 768px) {

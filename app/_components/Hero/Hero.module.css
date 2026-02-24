@@ -60,13 +60,87 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  position: relative;
+  /* Shrink to image size — prevent frame from stretching full grid column */
+  width: fit-content;
+  max-width: 320px;
+  margin: 0 auto;
+  /* iPhone 16 Frame */
+  padding: 12px;
+  border-radius: 3.5rem;
+  background: linear-gradient(145deg, #d8d8d8 0%, #c0c0c0 40%, #e0e0e0 70%, #d0d0d0 100%);
+  box-shadow:
+    inset 0 1px 3px rgba(255, 255, 255, 0.8),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.15),
+    0 30px 60px -15px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(0, 0, 0, 0.08);
+  overflow: visible; /* Allow side buttons to protrude */
+}
+
+/* Inner screen wrapper — handles corner clipping */
+.screen {
+  border-radius: 2.75rem;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px #111; /* Inner black bezel */
+}
+
+/* Side Buttons (Action & Volume - Left) */
+.screenshot::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 140px;
+  width: 3px;
+  height: 26px; /* Action Button */
+  background: #bfbfbf;
+  border-radius: 4px 0 0 4px;
+  box-shadow:
+    0 50px 0 0 #bfbfbf,
+    0 110px 0 0 #bfbfbf; /* Volume Buttons */
+}
+
+/* Side Button (Power - Right) */
+.screenshot::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 190px;
+  width: 3px;
+  height: 90px; /* Power Button */
+  background: #bfbfbf;
+  border-radius: 0 4px 4px 0;
 }
 
 .screenshotImg {
+  display: block;
   max-width: 100%;
   height: auto;
-  border-radius: var(--border-radius-xl);
-  box-shadow: var(--shadow-lg);
+}
+
+@media (prefers-color-scheme: dark) {
+  .screenshot {
+    background: linear-gradient(135deg, #444444 0%, #2a2a2a 50%, #3a3a3a 100%);
+    box-shadow:
+      inset 0 0 4px rgba(255, 255, 255, 0.1),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+      0 20px 50px -12px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(0, 0, 0, 0.5);
+  }
+
+  .screenshot::before {
+    background: #3a3a3a;
+    box-shadow:
+      0 50px 0 0 #3a3a3a,
+      0 110px 0 0 #3a3a3a;
+  }
+
+  .screenshot::after {
+    background: #3a3a3a;
+  }
+
+  .screen {
+    box-shadow: 0 0 0 3px #000;
+  }
 }
 
 @media (max-width: 768px) {

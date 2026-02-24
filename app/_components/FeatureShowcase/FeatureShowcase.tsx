@@ -17,13 +17,15 @@ export default function FeatureShowcase() {
           {t.features.map((feature, i) => (
             <div key={i} className={`${styles.item} ${i % 2 === 1 ? styles.reversed : ""}`}>
               <div className={styles.imageWrap}>
-                <Image
-                  src={`/images/feature-${feature.imageIndex + 1}.webp`}
-                  alt={feature.title}
-                  width={390}
-                  height={844}
-                  className={styles.image}
-                />
+                <div className={styles.screen}>
+                  <Image
+                    src={`/images/feature-${feature.imageIndex + 1}.webp`}
+                    alt={feature.title}
+                    width={390}
+                    height={844}
+                    className={styles.image}
+                  />
+                </div>
               </div>
               <div className={styles.content}>
                 <span className={styles.number}>{String(i + 1).padStart(2, "0")}</span>

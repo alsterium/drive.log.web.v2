@@ -27,14 +27,16 @@ export default function Hero() {
           <p className={styles.badge}>{t.badge}</p>
         </div>
         <div className={styles.screenshot}>
-          <Image
-            src="/images/hero.webp"
-            alt="Drive.log app screenshot"
-            width={390}
-            height={844}
-            priority
-            className={styles.screenshotImg}
-          />
+          <div className={styles.screen}>
+            <Image
+              src="/images/hero.webp"
+              alt="Drive.log app screenshot"
+              width={390}
+              height={844}
+              priority
+              className={styles.screenshotImg}
+            />
+          </div>
         </div>
       </div>
     </section>
