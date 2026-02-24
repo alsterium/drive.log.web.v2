@@ -18,7 +18,7 @@ export default function FeatureShowcase() {
             <div key={i} className={`${styles.item} ${i % 2 === 1 ? styles.reversed : ""}`}>
               <div className={styles.imageWrap}>
                 <Image
-                  src={`/images/feature-${feature.imageIndex + 1}-placeholder.svg`}
+                  src={`/images/feature-${feature.imageIndex + 1}.webp`}
                   alt={feature.title}
                   width={390}
                   height={844}

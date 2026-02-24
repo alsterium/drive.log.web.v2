@@ -35,7 +35,7 @@ export default function Header() {
     <header className={`${styles.header} ${scrolled ? styles.scrolled : ""}`}>
       <div className={styles.inner}>
         <Link href="/" className={styles.logo} onClick={closeMenu}>
-          <Image src="/images/app-icon-placeholder.svg" width={32} height={32} alt="Drive.log" />
+          <Image src="/images/app-icon.png" width={32} height={32} alt="Drive.log" />
           <span className={styles.logoText}>Drive.log</span>
         </Link>
 

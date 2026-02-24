@@ -13,9 +13,8 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
-        <CoreFeatures />
         <FeatureShowcase />
-        <Screenshots />
+        <CoreFeatures />
         <Pricing />
         <DownloadCTA />
       </main>

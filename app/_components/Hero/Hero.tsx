@@ -28,7 +28,7 @@ export default function Hero() {
         </div>
         <div className={styles.screenshot}>
           <Image
-            src="/images/hero-screenshot-placeholder.svg"
+            src="/images/hero.webp"
             alt="Drive.log app screenshot"
             width={390}
             height={844}

@@ -16,15 +16,60 @@ const translations: Record<Language, Translations> = {
       downloadBtn: "App Storeでダウンロード",
       badge: "iOS 18.5以降対応",
     },
+    featureShowcase: {
+      sectionTitle: "Drive.logの特徴",
+      features: [
+        {
+          title: "シンプルな操作体系",
+          description: "ルートを記録することを主眼に置き、可能な限りシンプルなUIで各種操作を行えるようにしました。",
+          imageIndex:0,
+        },
+        {
+          title: "バックグラウンド対応",
+          description:
+            "バックグラウンドでの正確な記録を実現。アプリを開かなくても長時間記録し続けることができます。",
+          imageIndex: 1,
+        },
+        {
+          title: "ウィジット&Live Activity対応",
+          description: "ウィジットからの各種操作に対応。アプリを開いて操作しなくても素早く記録を開始・停止できます。Live Activityに対応しており、主要な統計情報をアプリを開かずとも確認できます。",
+          imageIndex:2,
+        },
+        {
+          title: "見やすい記録済みデータ閲覧画面",
+          description:
+            "記録したルートはルートごとに統計情報や記録されたルートを閲覧することができます。速度カラーリングによるルート表示や、記録されたルートの統計情報をグラフとして閲覧できるようになっています。",
+          imageIndex: 3,
+        },
+        {
+          title: "プラットフォーム統合",
+          description:
+            "ショートカット機能に対応。iOSとシームレスに連携し、アイディア次第で高度なコントロールフローの構築が可能です。",
+          imageIndex: 4,
+        },
+        {
+          title: "エクスポート & 共有",
+          description:
+            "GPX、KML、CSV、JSONなど多様な形式でデータをエクスポート。データ削減オプションでファイルサイズも最適化できます。",
+          imageIndex: 5,
+        },
+        {
+          title: "多言語対応",
+          description:
+            "日本語、英語、簡体中国語、繁体中国語の4言語に対応。世界中のドライバーに最適な体験を提供します。",
+          imageIndex: 6,
+        },
+      ],
+    },
     coreFeatures: {
       sectionTitle: "主要機能",
       features: [
         {
-          title: "ワンタップ記録",
-          description: "シンプルな操作で、いつでもどこでも記録を開始できます。",
+          title: "使いやすい記録操作",
+          description: "シンプルな操作体系を研究し、煩わしさから解放されるUIを目指しました",
           bullets: [
             "ワンタップで記録開始/停止",
-            "バックグラウンドGPS追跡",
+            "ウィジットから記録開始",
             "Live Activity（Dynamic Island）対応",
             "一時停止/再開機能",
           ],
@@ -43,47 +88,6 @@ const translations: Record<Language, Translations> = {
             "写真ピンのマップ表示",
             "インタラクティブなデータ視覚化",
           ],
-        },
-      ],
-    },
-    featureShowcase: {
-      sectionTitle: "すべての機能",
-      features: [
-        {
-          title: "エクスポート & 共有",
-          description:
-            "GPX、KML、CSV、JSONなど多様な形式でデータをエクスポート。データ削減オプションでファイルサイズも最適化できます。",
-          imageIndex: 0,
-        },
-        {
-          title: "プラットフォーム統合",
-          description:
-            "ウィジェット、Siriショートカット、Live Activityに対応。iOSとシームレスに連携します。",
-          imageIndex: 1,
-        },
-        {
-          title: "スマート整理",
-          description:
-            "プリセット＆カスタムタグシステムでルートを効率的に管理。高度な検索・フィルタ・ソート機能を搭載。",
-          imageIndex: 2,
-        },
-        {
-          title: "地図表示",
-          description:
-            "標準・衛星・ハイブリッドマップに対応。交通情報、フルスクリーン表示、計測モードも利用可能。",
-          imageIndex: 3,
-        },
-        {
-          title: "リアルタイムトラッキング",
-          description:
-            "バックグラウンドでの正確な記録を実現。省電力設計で、速度・距離をリアルタイム表示します。",
-          imageIndex: 4,
-        },
-        {
-          title: "多言語対応",
-          description:
-            "日本語、英語、簡体中国語、繁体中国語の4言語に対応。世界中のドライバーに最適な体験を提供します。",
-          imageIndex: 5,
         },
       ],
     },
@@ -150,11 +154,11 @@ const translations: Record<Language, Translations> = {
       sectionTitle: "Core Features",
       features: [
         {
-          title: "One-Tap Recording",
-          description: "Start and stop recording with a single tap, anytime, anywhere.",
+          title: "Easy Recording Controls",
+          description: "Designed with a simple interface in mind, freeing you from complexity.",
           bullets: [
             "One-tap start/stop recording",
-            "Background GPS tracking",
+            "Start recording from a widget",
             "Live Activity (Dynamic Island) support",
             "Pause and resume functionality",
           ],
@@ -185,40 +189,44 @@ const translations: Record<Language, Translations> = {
       sectionTitle: "All Features",
       features: [
         {
-          title: "Export & Share",
-          description:
-            "Export your data in GPX, KML, CSV, or JSON formats. Optimize file size with data reduction options.",
+          title: "Simple Interface",
+          description: "Focused on route recording, with a clean UI that keeps every action straightforward.",
           imageIndex: 0,
+        },
+        {
+          title: "Background Recording",
+          description:
+            "Accurate recording continues in the background. Keep logging for hours without ever opening the app.",
+          imageIndex: 1,
+        },
+        {
+          title: "Widgets & Live Activity",
+          description: "Control recording directly from a widget\u2014no need to open the app. Live Activity support lets you check key stats at a glance from the Lock Screen or Dynamic Island.",
+          imageIndex: 2,
+        },
+        {
+          title: "Clear Route History",
+          description:
+            "Browse recorded routes with per-route stats and detailed map views. Speed-colored routes and graph-based analytics make your data easy to read.",
+          imageIndex: 3,
         },
         {
           title: "Platform Integration",
           description:
-            "Supports widgets, Siri Shortcuts, and Live Activity. Seamlessly integrated with iOS.",
-          imageIndex: 1,
-        },
-        {
-          title: "Smart Organization",
-          description:
-            "Manage routes efficiently with preset and custom tag systems. Advanced search, filter, and sort included.",
-          imageIndex: 2,
-        },
-        {
-          title: "Map Display",
-          description:
-            "Standard, satellite, and hybrid maps. Also supports traffic info, fullscreen view, and measurement mode.",
-          imageIndex: 3,
-        },
-        {
-          title: "Real-Time Tracking",
-          description:
-            "Accurate background recording with battery-efficient design. Speed and distance shown in real time.",
+            "Supports Siri Shortcuts for seamless iOS integration. Build advanced control flows limited only by your imagination.",
           imageIndex: 4,
+        },
+        {
+          title: "Export & Share",
+          description:
+            "Export your data in GPX, KML, CSV, or JSON formats. Optimize file size with data reduction options.",
+          imageIndex: 5,
         },
         {
           title: "Multilingual Support",
           description:
             "Available in Japanese, English, Simplified Chinese, and Traditional Chinese for drivers worldwide.",
-          imageIndex: 5,
+          imageIndex: 6,
         },
       ],
     },

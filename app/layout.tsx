@@ -30,8 +30,8 @@ export const metadata: Metadata = {
     description: "Record your drives with one tap. Track GPS routes, speed, and altitude.",
   },
   icons: {
-    icon: "/images/app-icon-placeholder.svg",
-    apple: "/images/app-icon-placeholder.svg",
+    icon: "/images/app-icon.png",
+    apple: "/images/app-icon.png",
   },
   robots: { index: true, follow: true },
 };
