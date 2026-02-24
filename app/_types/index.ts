@@ -14,7 +14,7 @@ export interface CoreFeature {
 export interface ShowcaseFeature {
   title: string;
   description: string;
-  imageIndex: number;
+  imageIndexes: number[];
 }
 
 export interface PricingPlan {

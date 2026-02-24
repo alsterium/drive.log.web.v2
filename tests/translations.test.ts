@@ -31,8 +31,8 @@ describe("translations", () => {
         expect(getTranslations(lang).coreFeatures.features).toHaveLength(3);
       });
 
-      it(`${lang}: featureShowcase has 6 entries`, () => {
-        expect(getTranslations(lang).featureShowcase.features).toHaveLength(6);
+      it(`${lang}: featureShowcase has 7 entries`, () => {
+        expect(getTranslations(lang).featureShowcase.features).toHaveLength(7);
       });
 
       it(`${lang}: pricing has 2 plans`, () => {
@@ -58,10 +58,11 @@ describe("translations", () => {
         });
       });
 
-      it(`${lang}: featureShowcase imageIndex values are 0-5`, () => {
+      it(`${lang}: featureShowcase imageIndexes values are valid`, () => {
         const features = getTranslations(lang).featureShowcase.features;
-        features.forEach((f: { title: string; description: string; imageIndex: number }, i: number) => {
-          expect(f.imageIndex).toBe(i);
+        features.forEach((f: { title: string; description: string; imageIndexes: number[] }, i: number) => {
+          expect(f.imageIndexes.length).toBeGreaterThan(0);
+          expect(f.imageIndexes[0]).toBe(i);
         });
       });
     });
