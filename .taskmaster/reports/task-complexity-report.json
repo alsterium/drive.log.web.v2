@@ -1,0 +1,157 @@
+{
+	"meta": {
+		"generatedAt": "2026-02-24T07:18:32.555Z",
+		"tasksAnalyzed": 18,
+		"totalTasks": 18,
+		"analysisCount": 18,
+		"thresholdScore": 5,
+		"projectName": "Task Master",
+		"usedResearch": false
+	},
+	"complexityAnalysis": [
+		{
+			"taskId": 1,
+			"taskTitle": "Project Setup: Next.js 16+ with TypeScript, pnpm, and Cloudflare Workers (OpenNext)",
+			"complexityScore": 6,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "Break down the project setup into: (1) Next.js app initialization with TypeScript and pnpm, (2) testing infrastructure setup with Vitest and React Testing Library, (3) Cloudflare Workers configuration with wrangler.toml and open-next.config.ts, (4) directory structure creation and path alias configuration, (5) package.json scripts and tsconfig.json strict mode setup with verification.",
+			"reasoning": "While each individual step is straightforward, the combination of Next.js 16+, OpenNext for Cloudflare Workers, Vitest (instead of Jest), and proper TypeScript path aliases involves multiple non-trivial integrations. OpenNext/Cloudflare configuration is especially tricky with output mode compatibility. Risk of version conflicts and configuration incompatibilities elevates complexity."
+		},
+		{
+			"taskId": 2,
+			"taskTitle": "Global CSS Setup: CSS Custom Properties, Reset, Dark Mode, and Typography",
+			"complexityScore": 3,
+			"recommendedSubtasks": 0,
+			"expansionPrompt": "Implement globals.css in a single pass: CSS reset, custom properties for light mode, dark mode media query overrides, base typography and body styles, utility classes (.container, .sr-only), scroll-behavior, keyframe animations, and link resets.",
+			"reasoning": "This is mostly CSS authoring with well-defined specs. The custom properties list is provided verbatim, dark mode is a straightforward media query override, and the utility classes are simple. No complex logic or integration challenges. Can be completed as a single focused task."
+		},
+		{
+			"taskId": 3,
+			"taskTitle": "Type Definitions and Translation Data Structure",
+			"complexityScore": 5,
+			"recommendedSubtasks": 3,
+			"expansionPrompt": "Split into: (1) TypeScript type definitions in _types/index.ts for all interfaces (Language, NavItem, CoreFeature, ShowcaseFeature, PricingPlan, Translations, LegalTranslations), (2) JA and EN translations.ts data objects for main landing page sections (nav, hero, coreFeatures, featureShowcase, pricing, downloadCta, footer), (3) privacy and terms translation objects migrated verbatim from v1 plus getTranslations helper with Vitest unit tests.",
+			"reasoning": "The task requires authoring large bilingual content objects, migrating verbatim legal text from a v1 site, and ensuring TypeScript type safety across all keys. The volume of content (3 core features, 6 showcase features, 2 pricing plans, full legal sections in two languages) and the need for exact string fidelity makes this moderately complex. Unit tests add verification overhead."
+		},
+		{
+			"taskId": 4,
+			"taskTitle": "SVG Placeholder Assets Generation",
+			"complexityScore": 3,
+			"recommendedSubtasks": 0,
+			"expansionPrompt": "Create all 14 SVG placeholder files in public/images/ following consistent patterns: app-icon-placeholder.svg (64x64), hero-screenshot-placeholder.svg (390x844), feature-1 through feature-6 (390x844 with distinct color tints), and screenshot-1 through screenshot-6 (390x844 with accent color variations). Each SVG uses rect/text/basic shapes, minimal markup, accessibility attributes, and consistent Drive.log branding.",
+			"reasoning": "Creating 14 simple SVG files is repetitive but straightforward. All SVGs follow the same structural pattern with minor variations (color, label text). No logic or integration challenges. A single focused session can produce all files efficiently."
+		},
+		{
+			"taskId": 5,
+			"taskTitle": "Root Layout: RootLayout Component with Font, Metadata, and Global CSS",
+			"complexityScore": 3,
+			"recommendedSubtasks": 0,
+			"expansionPrompt": "Implement app/layout.tsx with full Next.js Metadata object (title, description, OGP, Twitter card, icons, robots), globals.css import, JSON-LD SoftwareApplication structured data script, html lang attribute defaulting to 'ja', and viewport meta tag. Validate with build and Lighthouse.",
+			"reasoning": "This is a well-defined single file with a fully specified metadata structure. The main considerations are correct Next.js Metadata API usage and adding JSON-LD structured data. No state management, no client components, no complex logic. Low risk."
+		},
+		{
+			"taskId": 6,
+			"taskTitle": "LanguageSwitcher Client Component",
+			"complexityScore": 5,
+			"recommendedSubtasks": 3,
+			"expansionPrompt": "Break into: (1) LanguageContext and LanguageProvider implementation in _lib/languageContext.tsx with useState, localStorage persistence via useEffect, and document.documentElement.lang update, (2) LanguageSwitcher UI component with JA/EN buttons, active state styling, aria-pressed, and CSS module, (3) Vitest/RTL tests covering mount behavior (localStorage read), button click state changes, lang attribute update, keyboard navigation, and aria attributes.",
+			"reasoning": "React Context with localStorage hydration requires careful handling to avoid SSR/hydration mismatches (a common pitfall in Next.js). The useEffect timing for localStorage reads, proper TypeScript typing of context, and testing DOM side effects (document.documentElement.lang, localStorage) adds meaningful complexity. The testing requirements are comprehensive."
+		},
+		{
+			"taskId": 7,
+			"taskTitle": "Header Component with Navigation and Sticky Behavior",
+			"complexityScore": 6,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Break into: (1) Header structure and logo with navigation links and LanguageSwitcher integration, (2) scroll detection hook and sticky/backdrop-blur visual effect via CSS class toggle, (3) mobile hamburger menu with CSS animation (spans to X), drawer open/close state, and close-on-link-click behavior, (4) CSS module with all states (scrolled, mobile open, hover transitions) and accessibility attributes (aria-expanded, aria-controls, nav aria-label).",
+			"reasoning": "The Header combines multiple interactive behaviors: scroll detection with passive listeners, CSS backdrop-filter transitions, a hamburger menu with animation state, mobile drawer overlay, and LanguageSwitcher integration. It straddles Server/Client component boundary. The intersection of these concerns plus comprehensive accessibility requirements and responsive CSS makes this moderately complex."
+		},
+		{
+			"taskId": 8,
+			"taskTitle": "Hero Section Component",
+			"complexityScore": 3,
+			"recommendedSubtasks": 0,
+			"expansionPrompt": "Implement Hero section as a 'use client' component with useLanguage hook, two-column grid layout (text left, screenshot right), tagline h1, description paragraph, App Store link button with hover animation, iOS badge text, Next.js Image with priority prop, and responsive single-column mobile layout via CSS module.",
+			"reasoning": "The Hero is a straightforward display component with no complex state or interaction beyond language switching (handled by context). The layout, styling, and content are fully specified. The main consideration is correct Next.js Image usage with priority for LCP optimization."
+		},
+		{
+			"taskId": 9,
+			"taskTitle": "Core Features Section Component (3-Column)",
+			"complexityScore": 3,
+			"recommendedSubtasks": 0,
+			"expansionPrompt": "Implement CoreFeatures as a 'use client' component mapping over translation data to render 3 feature cards in a CSS grid (3-col desktop, 2-col tablet, 1-col mobile). Each card has an inline SVG icon, h3 title, description, and checkmark bullet list. Add hover lift animation, staggered CSS animation-delay for scroll entrance, and proper article/section semantic markup.",
+			"reasoning": "This is a straightforward data-driven component mapping translation arrays to card UI. The CSS grid and hover effects are well-specified. The inline SVG icons for each feature are the most creative element. No complex state or interaction beyond language context."
+		},
+		{
+			"taskId": 10,
+			"taskTitle": "Feature Showcase Section Component (Alternating Layout)",
+			"complexityScore": 4,
+			"recommendedSubtasks": 0,
+			"expansionPrompt": "Implement FeatureShowcase as a 'use client' component rendering 6 feature items with alternating image-left/image-right layout using CSS grid and order properties. Each item shows a feature number badge, h3 title, description, and Next.js Image. Handle the mobile single-column reorder (imageRight loses order swap on mobile). Add scroll entrance animation via CSS animation-timeline or IntersectionObserver.",
+			"reasoning": "The alternating layout with CSS order properties requires careful handling especially when resetting order on mobile. Six images with dynamic src paths and the scroll animation consideration add mild complexity. Otherwise it's a well-specified display component."
+		},
+		{
+			"taskId": 11,
+			"taskTitle": "Screenshots Carousel Component",
+			"complexityScore": 4,
+			"recommendedSubtasks": 0,
+			"expansionPrompt": "Implement Screenshots carousel using CSS scroll-snap (scroll-snap-type: x mandatory, scroll-snap-align: center), overflow-x auto with custom scrollbar styling, centered padding calculation for peek effect, and 6 Next.js Image slides. Ensure touch-friendly scrolling, keyboard accessibility with optional prev/next buttons, proper ARIA region labeling, and no JS animation libraries.",
+			"reasoning": "CSS scroll-snap carousels have subtle cross-browser quirks, especially around scroll-padding and centered peek calculations. The implementation uses only CSS (no library) which requires understanding of the scroll-snap spec. The 'use client' designation is needed for potential scroll controls. Mostly CSS challenge rather than logic complexity."
+		},
+		{
+			"taskId": 12,
+			"taskTitle": "Pricing Section Component (2-Column Comparison)",
+			"complexityScore": 3,
+			"recommendedSubtasks": 0,
+			"expansionPrompt": "Implement Pricing as a 'use client' component mapping translation plan data to 2-column grid cards. Highlighted plan gets border ring, absolute 'Popular' badge, and primary CTA button. Each card renders plan name, price with period, optional trial text, feature list with checkmarks, and App Store CTA link. Ensure JA/EN price display (¥200 vs $1.99) and mobile single-column fallback.",
+			"reasoning": "Standard data-driven component with a highlighted card variant. The absolute-positioned badge and two CTA button styles are the main CSS considerations. Translation data already handles currency differences. Straightforward implementation."
+		},
+		{
+			"taskId": 13,
+			"taskTitle": "Download CTA Section Component",
+			"complexityScore": 2,
+			"recommendedSubtasks": 0,
+			"expansionPrompt": "Implement DownloadCTA as a 'use client' component with a full-width gradient background section (primary to primary-dark), centered content column containing h2 title, free download text, prominent white App Store button with shadow and hover lift, and iOS requirement caption. Ensure section id='download' for nav scroll target.",
+			"reasoning": "The simplest section component — purely presentational with a gradient background, one link, and three text elements. No complex logic, just straightforward CSS and translation binding."
+		},
+		{
+			"taskId": 14,
+			"taskTitle": "Footer Component",
+			"complexityScore": 2,
+			"recommendedSubtasks": 0,
+			"expansionPrompt": "Implement Footer as a 'use client' component with logo (image + text), three navigation links (privacy /privacy, terms /terms, support mailto), copyright text from translations, centered column layout, and proper semantic HTML (footer role='contentinfo', nav aria-label='Footer navigation'). Use Next.js Link for internal routes.",
+			"reasoning": "The simplest component in the project — static links and text with basic flex layout. Language switching is straightforward with the existing context. The only consideration is using Next.js Link vs anchor for internal routes."
+		},
+		{
+			"taskId": 15,
+			"taskTitle": "Landing Page Assembly (`app/page.tsx`)",
+			"complexityScore": 3,
+			"recommendedSubtasks": 0,
+			"expansionPrompt": "Assemble app/page.tsx by wrapping all section components (Header, Hero, CoreFeatures, FeatureShowcase, Screenshots, Pricing, DownloadCTA, Footer) in LanguageProvider, verifying correct section ID alignment for nav scroll targets (about, features, pricing, download), adding overflow-x: hidden to main, confirming SSG compatibility with pnpm build, and running end-to-end page flow verification.",
+			"reasoning": "This is primarily an assembly task — importing and composing already-built components. The main considerations are import paths, LanguageProvider placement, and verifying section IDs match nav hrefs. Complexity is low once all component subtasks are complete."
+		},
+		{
+			"taskId": 16,
+			"taskTitle": "Privacy Policy Page (`/privacy`)",
+			"complexityScore": 3,
+			"recommendedSubtasks": 0,
+			"expansionPrompt": "Implement app/privacy/page.tsx as a Server Component with Next.js Metadata, LanguageProvider wrapping Header/main/Footer, and a PrivacyContent Client Component that reads privacyTranslations via useLanguage hook. Render sections with h1/h2 heading hierarchy and paragraph content. Verify verbatim text fidelity from v1 source, SSG compatibility, and proper CSS for legal document readability.",
+			"reasoning": "Mirrors the structure of a straightforward legal page. The main complexity is in Task 3 (migrating the actual text). The page implementation itself is a simple client/server split with heading-structured content rendering. The verbatim fidelity requirement adds a verification step but not implementation complexity."
+		},
+		{
+			"taskId": 17,
+			"taskTitle": "Terms of Service Page (`/terms`)",
+			"complexityScore": 3,
+			"recommendedSubtasks": 0,
+			"expansionPrompt": "Implement app/terms/page.tsx mirroring the Privacy Policy page structure: Server Component with Metadata, LanguageProvider, Header/Footer, and TermsContent Client Component reading termsTranslations. Render all 10 sections (intro, service, subscription, license, prohibited, disclaimer, privacy, changes, governing, contact) with h1/h2 hierarchy. Verify verbatim text migration, SSG compatibility, and heading structure.",
+			"reasoning": "Identical pattern to the Privacy Policy page with different content sections. Given the Privacy Policy page is already implemented as a reference, this is straightforward duplication with Terms-specific content. Low complexity."
+		},
+		{
+			"taskId": 18,
+			"taskTitle": "Responsive Design and Mobile Optimization",
+			"complexityScore": 7,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "Break into: (1) Header mobile audit — hamburger animation refinement, touch targets (44x44px), mobile menu full-width layout and smooth CSS transform transitions, (2) Hero and CoreFeatures responsive refinement — clamp() font sizing, single-column layouts, CTA button full-width on mobile, card grid breakpoints, (3) FeatureShowcase, Screenshots, and Pricing responsive audit — image sizing on mobile, carousel slide widths, pricing grid single-column, (4) global breakpoint documentation and touch interaction polish across all components (hover states, tap highlight removal), (5) cross-browser and viewport testing at 375px/640px/768px/1024px/1280px with Lighthouse performance audit and CLS fixes.",
+			"reasoning": "This is a cross-cutting audit task spanning all 8+ components across 4+ breakpoints. It requires both systematic review of existing CSS and creative problem-solving for edge cases (hamburger animation, carousel on touch, font clamping, touch target sizing). The WCAG 2.5.5 compliance requirement (44x44px targets) adds accessibility verification overhead. Cross-browser testing of backdrop-filter, scroll-snap, and animation-timeline adds real complexity."
+		}
+	]
+}

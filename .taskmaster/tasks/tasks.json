@@ -1,0 +1,1227 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Project Setup: Next.js 16+ with TypeScript, pnpm, and Cloudflare Workers (OpenNext)",
+        "description": "Initialize the Next.js 16+ project with TypeScript, configure pnpm as the package manager, set up OpenNext for Cloudflare Workers deployment, and establish the base file structure as specified in the PRD.",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "details": "1. Run `pnpm create next-app@latest drive-log-web-v2 --typescript --app --no-tailwind --no-eslint` (or latest Next.js 16+ equivalent)\n2. Install dependencies: `pnpm add @opennextjs/cloudflare`\n3. Install dev dependencies: `pnpm add -D vitest @vitejs/plugin-react @testing-library/react @testing-library/user-event jsdom @testing-library/jest-dom`\n4. Configure `wrangler.toml` for Cloudflare Workers deployment\n5. Configure `open-next.config.ts` for OpenNext/Cloudflare\n6. Set up `next.config.ts` with `output: 'export'` or static generation compatible settings\n7. Create the full directory structure:\n   - `app/_components/` (Header, Hero, CoreFeatures, FeatureShowcase, Screenshots, Pricing, DownloadCTA, Footer, LanguageSwitcher subdirs)\n   - `app/_lib/`\n   - `app/_types/`\n   - `app/privacy/`\n   - `app/terms/`\n   - `public/images/`\n8. Configure `vitest.config.ts` with React Testing Library support\n9. Add scripts in `package.json`: `dev`, `build`, `preview`, `test`, `deploy`\n10. Configure TypeScript `tsconfig.json` with strict mode and path aliases (`@/` → `app/`)\n11. Create `.gitignore` appropriate for Next.js + Cloudflare Workers",
+        "testStrategy": "Verify `pnpm dev` starts the development server without errors. Verify `pnpm build` completes successfully. Verify `pnpm test` runs Vitest. Check that directory structure matches PRD specification.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Next.js App Initialization with TypeScript and pnpm",
+            "description": "Bootstrap the Next.js 16+ project using pnpm, configure TypeScript, and install all required production and development dependencies including OpenNext for Cloudflare and Vitest for testing.",
+            "dependencies": [],
+            "details": "1. Run `pnpm create next-app@latest drive-log-web-v2 --typescript --app --no-tailwind --no-eslint` to scaffold the project.\n2. Navigate into the project directory: `cd drive-log-web-v2`.\n3. Install production dependency: `pnpm add @opennextjs/cloudflare`.\n4. Install dev dependencies: `pnpm add -D vitest @vitejs/plugin-react @testing-library/react @testing-library/user-event jsdom @testing-library/jest-dom`.\n5. Verify `pnpm-lock.yaml` is generated and `node_modules` is populated correctly.\n6. Confirm Next.js version is 16+ by checking `package.json`.\n7. Ensure no conflicting peer dependency warnings exist after installation.",
+            "status": "pending",
+            "testStrategy": "Run `pnpm dev` and confirm the default Next.js development server starts on port 3000 without errors. Check `package.json` to confirm Next.js version ≥ 16 and all listed dependencies are present."
+          },
+          {
+            "id": 2,
+            "title": "Testing Infrastructure Setup with Vitest and React Testing Library",
+            "description": "Configure Vitest as the test runner with React Testing Library support, create the vitest.config.ts file, and validate the testing setup runs correctly.",
+            "dependencies": [
+              1
+            ],
+            "details": "1. Create `vitest.config.ts` at the project root with the following configuration:\n```typescript\nimport { defineConfig } from 'vitest/config';\nimport react from '@vitejs/plugin-react';\nimport path from 'path';\n\nexport default defineConfig({\n  plugins: [react()],\n  test: {\n    environment: 'jsdom',\n    globals: true,\n    setupFiles: ['./vitest.setup.ts'],\n  },\n  resolve: {\n    alias: {\n      '@': path.resolve(__dirname, './app'),\n    },\n  },\n});\n```\n2. Create `vitest.setup.ts` at the project root:\n```typescript\nimport '@testing-library/jest-dom';\n```\n3. Add a sample test file at `app/_components/__tests__/sample.test.tsx` to verify the setup:\n```typescript\nimport { render, screen } from '@testing-library/react';\nimport { describe, it, expect } from 'vitest';\n\ndescribe('Vitest setup', () => {\n  it('renders without crashing', () => {\n    render(<div>Hello</div>);\n    expect(screen.getByText('Hello')).toBeInTheDocument();\n  });\n});\n```\n4. Ensure `tsconfig.json` includes `'types': ['vitest/globals']` if globals: true is used.",
+            "status": "pending",
+            "testStrategy": "Run `pnpm test` and verify the sample test passes. Confirm `@testing-library/jest-dom` matchers like `toBeInTheDocument()` are available without explicit imports. Verify no TypeScript errors in vitest.config.ts or vitest.setup.ts."
+          },
+          {
+            "id": 3,
+            "title": "Cloudflare Workers Configuration with wrangler.toml and open-next.config.ts",
+            "description": "Set up Cloudflare Workers deployment configuration including wrangler.toml, open-next.config.ts, and next.config.ts with compatible output settings for OpenNext.",
+            "dependencies": [
+              1
+            ],
+            "details": "1. Create `wrangler.toml` at the project root:\n```toml\nname = \"drive-log-web-v2\"\nmain = \".open-next/worker.js\"\ncompatibility_date = \"2024-09-23\"\ncompatibility_flags = [\"nodejs_compat\"]\n\n[assets]\ndirectory = \".open-next/assets\"\n```\n2. Create `open-next.config.ts` at the project root:\n```typescript\nimport type { OpenNextConfig } from '@opennextjs/cloudflare';\n\nconst config: OpenNextConfig = {\n  default: {\n    override: {\n      wrapper: 'cloudflare-node',\n      converter: 'edge',\n    },\n  },\n};\n\nexport default config;\n```\n3. Update `next.config.ts` to be compatible with Cloudflare Workers/OpenNext. Do NOT use `output: 'export'` as OpenNext handles this; instead configure appropriately:\n```typescript\nimport type { NextConfig } from 'next';\n\nconst nextConfig: NextConfig = {\n  // OpenNext/Cloudflare does not require output: 'export'\n  // Images must be unoptimized for Cloudflare Workers\n  images: {\n    unoptimized: true,\n  },\n};\n\nexport default nextConfig;\n```\n4. Verify `wrangler` CLI is available globally or add it as a dev dependency: `pnpm add -D wrangler`.",
+            "status": "pending",
+            "testStrategy": "Run `pnpm build` and confirm no build errors. Verify `.open-next/` directory is generated. Optionally run `pnpm preview` (using `wrangler dev`) to test local Cloudflare Workers simulation. Check that `wrangler.toml` is valid using `wrangler whoami` or `wrangler deploy --dry-run`."
+          },
+          {
+            "id": 4,
+            "title": "Directory Structure Creation and TypeScript Path Alias Configuration",
+            "description": "Create the full project directory structure as specified in the PRD including all component subdirectories, and configure TypeScript path aliases (@/ → app/) along with a proper .gitignore.",
+            "dependencies": [
+              1
+            ],
+            "details": "1. Create all required directories (use `mkdir -p` or equivalent):\n   - `app/_components/Header/`\n   - `app/_components/Hero/`\n   - `app/_components/CoreFeatures/`\n   - `app/_components/FeatureShowcase/`\n   - `app/_components/Screenshots/`\n   - `app/_components/Pricing/`\n   - `app/_components/DownloadCTA/`\n   - `app/_components/Footer/`\n   - `app/_components/LanguageSwitcher/`\n   - `app/_lib/`\n   - `app/_types/`\n   - `app/privacy/`\n   - `app/terms/`\n   - `public/images/`\n2. Place a `.gitkeep` file in each empty directory to track them in git.\n3. Update `tsconfig.json` to add path aliases and enable strict mode:\n```json\n{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"baseUrl\": \".\",\n    \"paths\": {\n      \"@/*\": [\"app/*\"]\n    }\n  }\n}\n```\n4. Create `.gitignore` appropriate for Next.js + Cloudflare Workers:\n```\n# Dependencies\nnode_modules/\n.pnp\n.pnp.js\n\n# Next.js\n.next/\nout/\n\n# OpenNext / Cloudflare\n.open-next/\n\n# Build outputs\nbuild/\ndist/\n\n# Environment\n.env\n.env.local\n.env.*.local\n\n# OS\n.DS_Store\nThumbs.db\n\n# Editor\n.vscode/\n.idea/\n\n# Wrangler\n.wrangler/\n```",
+            "status": "pending",
+            "testStrategy": "Verify all directories exist using `ls -la` or a directory tree command. Confirm TypeScript compiles without errors using `pnpm tsc --noEmit`. Test that `@/` imports resolve correctly by creating a temporary file that imports using the alias. Verify `.gitignore` correctly excludes `.next/`, `node_modules/`, and `.open-next/` by checking `git status`."
+          },
+          {
+            "id": 5,
+            "title": "package.json Scripts, tsconfig.json Strict Mode, and Full Setup Verification",
+            "description": "Finalize all package.json scripts for development, build, preview, test, and deploy workflows, ensure tsconfig.json strict mode is fully configured, and run end-to-end verification of the entire project setup.",
+            "dependencies": [
+              2,
+              3,
+              4
+            ],
+            "details": "1. Update `package.json` scripts section:\n```json\n{\n  \"scripts\": {\n    \"dev\": \"next dev\",\n    \"build\": \"next build && @opennextjs/cloudflare build\",\n    \"preview\": \"wrangler dev\",\n    \"test\": \"vitest run\",\n    \"test:watch\": \"vitest\",\n    \"deploy\": \"pnpm build && wrangler deploy\",\n    \"type-check\": \"tsc --noEmit\"\n  }\n}\n```\n2. Verify `tsconfig.json` has all required strict mode options:\n```json\n{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"noUnusedLocals\": true,\n    \"noUnusedParameters\": true,\n    \"noImplicitReturns\": true,\n    \"exactOptionalPropertyTypes\": false,\n    \"lib\": [\"dom\", \"dom.iterable\", \"esnext\"],\n    \"target\": \"ES2017\",\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"jsx\": \"preserve\",\n    \"incremental\": true,\n    \"plugins\": [{\"name\": \"next\"}],\n    \"baseUrl\": \".\",\n    \"paths\": { \"@/*\": [\"app/*\"] }\n  },\n  \"include\": [\"next-env.d.ts\", \"**/*.ts\", \"**/*.tsx\", \".next/types/**/*.ts\"],\n  \"exclude\": [\"node_modules\"]\n}\n```\n3. Run full verification sequence:\n   - `pnpm type-check` → no TypeScript errors\n   - `pnpm test` → all tests pass\n   - `pnpm build` → build completes successfully\n   - `pnpm dev` → dev server starts on port 3000\n4. Document any version-specific issues or workarounds encountered in a `SETUP_NOTES.md` file.",
+            "status": "pending",
+            "testStrategy": "Execute the full verification sequence: (1) `pnpm type-check` produces zero TypeScript errors, (2) `pnpm test` shows all Vitest tests passing with green output, (3) `pnpm build` completes without errors and generates `.open-next/` directory, (4) `pnpm dev` starts without errors and the default page loads in browser at localhost:3000. Cross-check all directories exist and match PRD specification."
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Global CSS Setup: CSS Custom Properties, Reset, Dark Mode, and Typography",
+        "description": "Create `app/globals.css` with CSS Custom Properties for the design system, a CSS reset, dark mode support via `prefers-color-scheme`, and base typography using system-ui.",
+        "status": "pending",
+        "dependencies": [
+          1
+        ],
+        "priority": "high",
+        "details": "Create `app/globals.css` with:\n\n1. **CSS Reset** — box-sizing, margin/padding reset, img/video block display\n2. **CSS Custom Properties (`:root`):**\n   ```css\n   :root {\n     --color-primary: #2563eb;\n     --color-primary-dark: #1d4ed8;\n     --color-primary-light: #3b82f6;\n     --color-bg: #ffffff;\n     --color-bg-secondary: #f8fafc;\n     --color-text: #0f172a;\n     --color-text-secondary: #475569;\n     --color-border: #e2e8f0;\n     --color-card-bg: #ffffff;\n     --color-header-bg: rgba(255,255,255,0.85);\n     --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;\n     --font-size-xs: 0.75rem;\n     --font-size-sm: 0.875rem;\n     --font-size-base: 1rem;\n     --font-size-lg: 1.125rem;\n     --font-size-xl: 1.25rem;\n     --font-size-2xl: 1.5rem;\n     --font-size-3xl: 1.875rem;\n     --font-size-4xl: 2.25rem;\n     --font-size-5xl: 3rem;\n     --border-radius-sm: 0.375rem;\n     --border-radius-md: 0.5rem;\n     --border-radius-lg: 0.75rem;\n     --border-radius-xl: 1rem;\n     --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);\n     --shadow-md: 0 4px 6px rgba(0,0,0,0.07);\n     --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);\n     --spacing-section: 5rem;\n     --max-width: 1200px;\n   }\n   ```\n3. **Dark Mode** via `@media (prefers-color-scheme: dark)`:\n   ```css\n   @media (prefers-color-scheme: dark) {\n     :root {\n       --color-bg: #0f172a;\n       --color-bg-secondary: #1e293b;\n       --color-text: #f1f5f9;\n       --color-text-secondary: #94a3b8;\n       --color-border: #334155;\n       --color-card-bg: #1e293b;\n       --color-header-bg: rgba(15,23,42,0.85);\n     }\n   }\n   ```\n4. **Base typography**: body font-family, line-height, color\n5. **Utility classes**: `.container` (max-width + auto margins + padding), `.sr-only` for accessibility\n6. **Scroll behavior**: `html { scroll-behavior: smooth; }`\n7. **Scroll animation**: `@keyframes fadeInUp` for CSS-only scroll animations using `animation-timeline: view()` or intersection observer fallback via CSS\n8. **Link resets**: `a { color: inherit; text-decoration: none; }`",
+        "testStrategy": "Visually verify light/dark mode by toggling OS preference. Check Custom Properties are accessible in CSS Modules. Verify smooth scrolling. Validate CSS with W3C validator. Test on Chrome, Firefox, Safari.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implement CSS Reset and Base HTML Element Styles",
+            "description": "Write the foundational CSS reset rules in app/globals.css, including box-sizing inheritance, margin/padding reset for all elements, and block display for media elements like img and video.",
+            "dependencies": [],
+            "details": "Create app/globals.css and add: `*, *::before, *::after { box-sizing: border-box; }` to normalize box model. Reset margin and padding to 0 for all elements. Set `img, video, svg { display: block; }` to remove inline spacing issues. Add `img { max-width: 100%; height: auto; }` for responsive images. Include `html { scroll-behavior: smooth; }` for smooth anchor navigation. Also add link resets: `a { color: inherit; text-decoration: none; }` to normalize anchor tag appearance.",
+            "status": "pending",
+            "testStrategy": "Open the page in browser and confirm no default browser margins appear around body or headings. Inspect images to verify they are block-level. Click an anchor link and verify smooth scroll behavior. Validate CSS syntax with W3C CSS Validator."
+          },
+          {
+            "id": 2,
+            "title": "Define CSS Custom Properties for Light Mode Design Tokens",
+            "description": "Add all CSS Custom Properties (design tokens) to the :root selector in app/globals.css, covering colors, typography scale, border radii, shadows, and spacing as specified in the design system.",
+            "dependencies": [
+              1
+            ],
+            "details": "Inside the `:root { }` block, define all tokens verbatim from the spec: color tokens (--color-primary: #2563eb, --color-primary-dark: #1d4ed8, --color-primary-light: #3b82f6, --color-bg: #ffffff, --color-bg-secondary: #f8fafc, --color-text: #0f172a, --color-text-secondary: #475569, --color-border: #e2e8f0, --color-card-bg: #ffffff, --color-header-bg: rgba(255,255,255,0.85)), font-family token (--font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif), font-size scale (--font-size-xs through --font-size-5xl), border-radius tokens (--border-radius-sm through --border-radius-xl), shadow tokens (--shadow-sm, --shadow-md, --shadow-lg), spacing tokens (--spacing-section: 5rem, --max-width: 1200px). Ensure all property names exactly match the spec for compatibility with CSS Modules that reference them.",
+            "status": "pending",
+            "testStrategy": "Open browser DevTools and inspect the :root element to confirm all custom properties are listed with correct values. Verify that a test element styled with var(--color-primary) shows #2563eb. Check TypeScript/CSS Module referencing does not produce errors."
+          },
+          {
+            "id": 3,
+            "title": "Add Dark Mode Support via prefers-color-scheme Media Query",
+            "description": "Implement the dark mode color overrides using @media (prefers-color-scheme: dark) that override the background, text, border, and card color tokens defined in :root.",
+            "dependencies": [
+              2
+            ],
+            "details": "Add the following block after the :root declarations: `@media (prefers-color-scheme: dark) { :root { --color-bg: #0f172a; --color-bg-secondary: #1e293b; --color-text: #f1f5f9; --color-text-secondary: #94a3b8; --color-border: #334155; --color-card-bg: #1e293b; --color-header-bg: rgba(15,23,42,0.85); } }`. Only the color tokens that differ between light and dark are overridden; primary colors and typography/spacing tokens remain unchanged. This ensures all components using CSS custom properties automatically adapt without any JavaScript.",
+            "status": "pending",
+            "testStrategy": "Toggle OS dark mode preference and reload the page. Verify background changes to #0f172a dark color, text becomes light, and borders adopt the dark palette. Test in Chrome, Firefox, and Safari. Confirm via DevTools that dark mode custom property values override light mode values when the media query is active."
+          },
+          {
+            "id": 4,
+            "title": "Set Base Typography and Body Styles",
+            "description": "Apply the base typography styles to the body element using the defined custom properties, establishing the default font family, line height, colors, and text rendering for the entire application.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "Add body styles using the custom properties: `body { font-family: var(--font-family); font-size: var(--font-size-base); line-height: 1.6; color: var(--color-text); background-color: var(--color-bg); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }`. These styles cascade to all child elements unless overridden. Using custom properties ensures automatic dark mode adaptation. The antialiasing properties improve text rendering on macOS and high-DPI displays.",
+            "status": "pending",
+            "testStrategy": "Inspect body element in DevTools to confirm font-family resolves to system-ui stack, font-size is 16px (1rem), line-height is 1.6, color matches --color-text token. Toggle dark mode and verify body background and text colors switch automatically."
+          },
+          {
+            "id": 5,
+            "title": "Add Utility Classes and Scroll Animation Keyframes",
+            "description": "Implement global utility classes (.container, .sr-only) for layout and accessibility, and define the @keyframes fadeInUp animation with animation-timeline support for CSS-only scroll-triggered animations.",
+            "dependencies": [
+              2
+            ],
+            "details": "Add `.container { max-width: var(--max-width); margin-left: auto; margin-right: auto; padding-left: 1.5rem; padding-right: 1.5rem; }` for consistent page-width content wrapping. Add `.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }` for screen reader-only content per WCAG. Add `@keyframes fadeInUp { from { opacity: 0; transform: translateY(1.5rem); } to { opacity: 1; transform: translateY(0); } }`. Add `.animate-fade-in-up { animation: fadeInUp 0.6s ease forwards; }` and optionally an `@supports (animation-timeline: view())` block to apply scroll-driven animation: `animation-timeline: view(); animation-range: entry 0% entry 30%;`.",
+            "status": "pending",
+            "testStrategy": "Apply .container class to a div and verify it is centered with max-width 1200px in DevTools. Verify .sr-only element is visually hidden but accessible via screen reader (NVDA/VoiceOver). Apply .animate-fade-in-up to an element and confirm the fadeInUp animation plays. In browsers supporting animation-timeline, verify scroll-driven triggering works. Validate CSS with W3C validator."
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Type Definitions and Translation Data Structure",
+        "description": "Create `app/_types/index.ts` with all TypeScript type definitions and `app/_lib/translations.ts` with the complete JA/EN translation data for the landing page, privacy policy, and terms of service.",
+        "status": "pending",
+        "dependencies": [
+          1
+        ],
+        "priority": "high",
+        "details": "**`app/_types/index.ts`:**\n```typescript\nexport type Language = 'ja' | 'en';\n\nexport interface NavItem {\n  label: string;\n  href: string;\n}\n\nexport interface CoreFeature {\n  title: string;\n  description: string;\n  bullets: string[];\n}\n\nexport interface ShowcaseFeature {\n  title: string;\n  description: string;\n  imageIndex: number;\n}\n\nexport interface PricingPlan {\n  name: string;\n  price: string;\n  period?: string;\n  features: string[];\n  trial?: string;\n  cta: string;\n  highlighted?: boolean;\n}\n\nexport interface Translations {\n  nav: { about: string; features: string; pricing: string; download: string; };\n  hero: { appName: string; tagline: string; description: string; downloadBtn: string; badge: string; };\n  coreFeatures: { sectionTitle: string; features: CoreFeature[]; };\n  featureShowcase: { sectionTitle: string; features: ShowcaseFeature[]; };\n  screenshots: { sectionTitle: string; };\n  pricing: { sectionTitle: string; plans: PricingPlan[]; };\n  downloadCta: { title: string; btn: string; requirement: string; free: string; };\n  footer: { privacy: string; terms: string; support: string; copyright: string; };\n}\n\nexport interface LegalTranslations {\n  title: string;\n  sections: { heading: string; content: string | string[]; }[];\n}\n```\n\n**`app/_lib/translations.ts`:**\nCreate a `translations` object with `ja` and `en` keys of type `Translations`.\n\nJA:\n- nav: { about: '概要', features: '機能', pricing: '料金', download: 'ダウンロード' }\n- hero: { appName: 'Drive.log', tagline: 'すべてのドライブを、記録に残す', description: 'ワンタップで記録開始。GPSルート、速度、高度を自動記録し、あなたのドライブ体験を永続的に保存します。', downloadBtn: 'App Storeでダウンロード', badge: 'iOS 18.5以降対応' }\n- coreFeatures with 3 features (Japanese text per PRD)\n- featureShowcase with 6 features (Japanese text per PRD)\n- pricing with Free/Premium plans in JPY (¥200/月)\n- downloadCta: { title: '今すぐDrive.logをダウンロード', btn: 'App Storeでダウンロード', requirement: 'iOS 18.5以降が必要', free: '無料ダウンロード' }\n- footer: { privacy: 'プライバシーポリシー', terms: '利用規約', support: 'サポート', copyright: '© 2025 Drive.log. All rights reserved.' }\n\nEN:\n- nav: { about: 'About', features: 'Features', pricing: 'Pricing', download: 'Download' }\n- hero: { appName: 'Drive.log', tagline: 'Every Drive, Documented', description: 'Start recording with one tap. Automatically track GPS routes, speed, and altitude to preserve your driving experiences forever.', downloadBtn: 'Download on the App Store', badge: 'Requires iOS 18.5 or later' }\n- coreFeatures with 3 features (English text per PRD)\n- featureShowcase with 6 features (English text per PRD)\n- pricing with Free/Premium plans in USD ($1.99/month)\n- downloadCta: { title: 'Download Drive.log Now', btn: 'Download on the App Store', requirement: 'Requires iOS 18.5 or later', free: 'Free Download' }\n- footer: { privacy: 'Privacy Policy', terms: 'Terms of Service', support: 'Support', copyright: '© 2025 Drive.log. All rights reserved.' }\n\nAlso create `privacyTranslations` and `termsTranslations` objects with JA/EN content migrated verbatim from v1 site. Export all.\n\nExport a helper: `export function getTranslations(lang: Language): Translations`",
+        "testStrategy": "Write Vitest unit tests: verify all keys exist in both `ja` and `en` objects. Verify `getTranslations('ja')` and `getTranslations('en')` return correct types. Test array lengths match expected (3 core features, 6 showcase features, 2 pricing plans). TypeScript compilation should pass with no errors.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create TypeScript type definitions in app/_types/index.ts",
+            "description": "Define all TypeScript interfaces and types required for the landing page, including Language, NavItem, CoreFeature, ShowcaseFeature, PricingPlan, Translations, and LegalTranslations.",
+            "dependencies": [],
+            "details": "Create the file `app/_types/index.ts` and export the following:\n- `type Language = 'ja' | 'en'`\n- `interface NavItem { label: string; href: string; }`\n- `interface CoreFeature { title: string; description: string; bullets: string[]; }`\n- `interface ShowcaseFeature { title: string; description: string; imageIndex: number; }`\n- `interface PricingPlan { name: string; price: string; period?: string; features: string[]; trial?: string; cta: string; highlighted?: boolean; }`\n- `interface Translations` covering nav, hero, coreFeatures, featureShowcase, screenshots, pricing, downloadCta, and footer sub-objects with exact shapes as specified in the task.\n- `interface LegalTranslations { title: string; sections: { heading: string; content: string | string[]; }[]; }`\nEnsure all types are exported and TypeScript compilation passes with no errors. No runtime logic in this file.",
+            "status": "pending",
+            "testStrategy": "Run `tsc --noEmit` to confirm zero TypeScript errors. Verify each interface matches the shape expected by downstream translation and component files by importing and type-checking sample objects against the interfaces in a scratch test file."
+          },
+          {
+            "id": 2,
+            "title": "Author JA and EN main landing page translation objects in app/_lib/translations.ts",
+            "description": "Create `app/_lib/translations.ts` with fully populated `ja` and `en` translation objects of type `Translations`, covering nav, hero, coreFeatures (3 entries), featureShowcase (6 entries), screenshots, pricing (Free + Premium in JPY/USD), downloadCta, and footer sections.",
+            "dependencies": [
+              1
+            ],
+            "details": "Import `Language` and `Translations` from `app/_types/index.ts`. Define a `translations` record typed as `Record<Language, Translations>` with:\n\n**JA keys (sample):**\n- nav: { about: '概要', features: '機能', pricing: '料金', download: 'ダウンロード' }\n- hero: { appName: 'Drive.log', tagline: 'すべてのドライブを、記録に残す', description: 'ワンタップで記録開始。GPSルート、速度、高度を自動記録し、あなたのドライブ体験を永続的に保存します。', downloadBtn: 'App Storeでダウンロード', badge: 'iOS 18.5以降対応' }\n- pricing plans with ¥200/月 for Premium\n- footer copyright: '© 2025 Drive.log. All rights reserved.'\n- Full Japanese text for 3 coreFeatures (title, description, bullets[]) and 6 featureShowcase entries (title, description, imageIndex 0-5) per PRD\n\n**EN keys (sample):**\n- nav: { about: 'About', features: 'Features', pricing: 'Pricing', download: 'Download' }\n- hero: { appName: 'Drive.log', tagline: 'Every Drive, Documented', ... }\n- pricing plans with $1.99/month for Premium\n- Full English text for 3 coreFeatures and 6 featureShowcase entries per PRD\n\nExport the `translations` object. Do NOT include legal translations or the helper function here (handled in subtask 3).",
+            "status": "pending",
+            "testStrategy": "Write Vitest tests to: assert `translations.ja` and `translations.en` both exist; verify `coreFeatures.features.length === 3` and `featureShowcase.features.length === 6` for both languages; verify `pricing.plans.length === 2` for both languages; spot-check key string values (e.g. nav.about === '概要' for ja, 'About' for en); ensure TypeScript compilation with strict mode passes."
+          },
+          {
+            "id": 3,
+            "title": "Add privacy/terms legal translations and getTranslations helper with Vitest unit tests",
+            "description": "Extend `app/_lib/translations.ts` with `privacyTranslations` and `termsTranslations` objects (JA/EN, verbatim from v1 site) of type `Record<Language, LegalTranslations>`, plus export a `getTranslations(lang: Language): Translations` helper. Write comprehensive Vitest unit tests.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "In `app/_lib/translations.ts`:\n1. Import `LegalTranslations` from `app/_types/index.ts`.\n2. Define and export `privacyTranslations: Record<Language, LegalTranslations>` — migrate all sections verbatim from the v1 privacy policy page for both `ja` and `en`. Each entry: `{ heading: string; content: string | string[] }`.\n3. Define and export `termsTranslations: Record<Language, LegalTranslations>` — migrate all sections verbatim from the v1 terms of service page for both `ja` and `en`.\n4. Export helper: `export function getTranslations(lang: Language): Translations { return translations[lang]; }`\n\nCreate `app/_lib/__tests__/translations.test.ts` (or similar) with Vitest tests:\n- `getTranslations('ja')` returns the ja object and matches `Translations` type\n- `getTranslations('en')` returns the en object and matches `Translations` type\n- All top-level keys of `Translations` exist on both returned objects\n- Array lengths: coreFeatures=3, featureShowcase=6, pricing.plans=2 for both languages\n- `privacyTranslations.ja.sections.length > 0` and same for en\n- `termsTranslations.ja.sections.length > 0` and same for en\n- TypeScript strict-mode compilation passes (`tsc --noEmit`)",
+            "status": "pending",
+            "testStrategy": "Run `pnpm vitest run` and confirm all tests pass. Use TypeScript assignability checks (e.g. `const t: Translations = getTranslations('ja')`) in tests to catch type mismatches. Verify section headings in legal translations match verbatim v1 source by manual review diff."
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "SVG Placeholder Assets Generation",
+        "description": "Create all required SVG placeholder images in `public/images/`: app icon, hero screenshot, 6 feature images, and 6 screenshot carousel images.",
+        "status": "pending",
+        "dependencies": [
+          1
+        ],
+        "priority": "medium",
+        "details": "Create the following SVG files in `public/images/`:\n\n1. **`app-icon-placeholder.svg`** (64x64px):\n   - Blue gradient background with rounded corners (rx=12)\n   - White car/route icon or 'D.L' text in white\n   - Use `viewBox=\"0 0 64 64\"`\n\n2. **`hero-screenshot-placeholder.svg`** (390x844px):\n   - Phone frame outline with gray/blue fill\n   - Mock UI elements (status bar, content blocks)\n   - Label: 'Drive.log Screenshot'\n   - `viewBox=\"0 0 390 844\"`\n\n3. **`feature-1-placeholder.svg` through `feature-6-placeholder.svg`** (390x844px each):\n   - Distinct color tints (blue shades) per feature\n   - Feature number label in center\n   - Minimal phone frame mockup\n\n4. **`screenshot-1-placeholder.svg` through `screenshot-6-placeholder.svg`** (390x844px each):\n   - Numbered placeholders with consistent design\n   - Slightly different accent colors for visual variety\n\nImplementation approach:\n- Each SVG should have `xmlns=\"http://www.w3.org/2000/svg\"` and explicit `width`/`height`\n- Use `<rect>` for background, `<text>` for labels, basic shapes for mock content\n- Keep file sizes minimal (< 2KB each)\n- Use blue/gray palette consistent with app identity\n- Add `role=\"img\"` and `aria-label` attributes for accessibility",
+        "testStrategy": "Verify all 14 SVG files exist in `public/images/`. Open each in browser to confirm valid SVG rendering. Check dimensions match spec (64x64 for icon, 390x844 for screenshots). Validate SVG markup with W3C validator. Verify file sizes are minimal.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create public/images/ directory and app-icon-placeholder.svg",
+            "description": "Set up the public/images/ directory and create the app icon SVG placeholder (64x64px) with blue gradient background, rounded corners, and Drive.log branding.",
+            "dependencies": [],
+            "details": "1. Create `public/images/` directory if it doesn't exist.\n2. Create `public/images/app-icon-placeholder.svg` with:\n   - `viewBox=\"0 0 64 64\"` and explicit `width=\"64\" height=\"64\"`\n   - `xmlns=\"http://www.w3.org/2000/svg\"`\n   - `role=\"img\"` and `aria-label=\"Drive.log App Icon\"`\n   - A `<defs>` block with a `<linearGradient>` from `#2563eb` to `#1d4ed8`\n   - A `<rect>` with `rx=\"12\"` filled by the gradient for the background\n   - A `<text>` element centered at (32,32) with `fill=\"white\"`, `font-size=\"18\"`, `font-family=\"system-ui\"`, `text-anchor=\"middle\"`, `dominant-baseline=\"central\"` displaying `D.L`\n3. Ensure file size is under 2KB.\n4. Validate SVG renders correctly in browser.",
+            "status": "pending",
+            "testStrategy": "Open the SVG in a browser to confirm a 64x64 blue-gradient rounded square with white 'D.L' text renders correctly. Check file size is under 2KB. Validate markup with W3C SVG validator."
+          },
+          {
+            "id": 2,
+            "title": "Create hero-screenshot-placeholder.svg with phone frame mock UI",
+            "description": "Create the hero screenshot SVG placeholder (390x844px) featuring a phone frame outline, status bar, mock content blocks, and 'Drive.log Screenshot' label.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create `public/images/hero-screenshot-placeholder.svg` with:\n- `viewBox=\"0 0 390 844\"` and explicit `width=\"390\" height=\"844\"`\n- `xmlns=\"http://www.w3.org/2000/svg\"`, `role=\"img\"`, `aria-label=\"Drive.log Hero Screenshot\"`\n- Background `<rect>` filled `#f8fafc` (full 390x844)\n- Phone frame outline `<rect>` with `rx=\"24\"` filled `#e2e8f0`, stroke `#94a3b8`, inset ~8px from edges\n- Status bar strip `<rect>` at top (~44px height) filled `#2563eb`\n- 3–4 content block `<rect>` elements in the phone body using `#dbeafe` and `#bfdbfe` fills to simulate app content\n- A navigation bar `<rect>` at bottom (~60px) filled `#1e40af`\n- Centered `<text>` label 'Drive.log Screenshot' in `#475569`, `font-size=\"18\"`, `text-anchor=\"middle\"`\n- Keep under 2KB",
+            "status": "pending",
+            "testStrategy": "Open SVG in browser and confirm a 390x844 phone mockup with status bar, content blocks, and label renders. Validate dimensions match spec. Check file size under 2KB."
+          },
+          {
+            "id": 3,
+            "title": "Create feature-1 through feature-6 placeholder SVGs with distinct color tints",
+            "description": "Generate all 6 feature placeholder SVGs (390x844px each), each with a distinct blue-shade background tint, feature number label, and minimal phone frame mockup.",
+            "dependencies": [
+              2
+            ],
+            "details": "Create `public/images/feature-{1-6}-placeholder.svg` files. Use this color palette for variety:\n- feature-1: bg `#eff6ff`, accent `#2563eb`\n- feature-2: bg `#dbeafe`, accent `#1d4ed8`\n- feature-3: bg `#bfdbfe`, accent `#1e40af`\n- feature-4: bg `#93c5fd`, accent `#1e3a8a`\n- feature-5: bg `#60a5fa`, accent `#172554`\n- feature-6: bg `#3b82f6`, accent `#0f172a`\n\nEach SVG includes:\n- `viewBox=\"0 0 390 844\"`, `width=\"390\"`, `height=\"844\"`, `xmlns`, `role=\"img\"`, `aria-label=\"Drive.log Feature {N}\"`\n- Full-size background `<rect>` with the bg color\n- Phone frame `<rect>` with `rx=\"24\"`, stroke in accent color\n- Top bar `<rect>` in accent color (~44px)\n- 2–3 content block rects in lighter tint shades\n- Centered `<text>` label 'Feature {N}' in accent color, `font-size=\"22\"`, `text-anchor=\"middle\"`\n- Each file under 2KB",
+            "status": "pending",
+            "testStrategy": "Open all 6 SVGs in browser and confirm each renders at 390x844 with visually distinct color tints and correct 'Feature N' labels. Verify 6 files exist. Check each file under 2KB."
+          },
+          {
+            "id": 4,
+            "title": "Create screenshot-1 through screenshot-6 placeholder SVGs with accent color variations",
+            "description": "Generate all 6 screenshot carousel placeholder SVGs (390x844px each) with consistent design and slightly different accent colors for visual variety.",
+            "dependencies": [
+              2
+            ],
+            "details": "Create `public/images/screenshot-{1-6}-placeholder.svg` files. Use a consistent base structure with these accent variations:\n- screenshot-1: accent `#2563eb` (primary blue)\n- screenshot-2: accent `#0284c7` (sky blue)\n- screenshot-3: accent `#0891b2` (cyan)\n- screenshot-4: accent `#0d9488` (teal)\n- screenshot-5: accent `#4f46e5` (indigo)\n- screenshot-6: accent `#7c3aed` (violet)\n\nEach SVG includes:\n- `viewBox=\"0 0 390 844\"`, `width=\"390\"`, `height=\"844\"`, `xmlns`, `role=\"img\"`, `aria-label=\"Drive.log Screenshot {N}\"`\n- Background `<rect>` filled `#f1f5f9`\n- Phone frame `<rect>` with `rx=\"24\"`, stroke in accent color, fill `#ffffff`\n- Top status bar `<rect>` in accent color\n- 3 content block `<rect>` elements simulating list items or map content, in `#e2e8f0`\n- Bottom nav bar `<rect>` in accent color at 70% opacity (use hex approximation)\n- `<text>` label 'Screenshot {N}' centered, in accent color, `font-size=\"20\"`, `text-anchor=\"middle\"`\n- Each under 2KB",
+            "status": "pending",
+            "testStrategy": "Open all 6 screenshot SVGs in browser and verify each renders correctly with distinct accent colors and 'Screenshot N' labels. Verify 6 files exist. Check file sizes under 2KB each."
+          },
+          {
+            "id": 5,
+            "title": "Validate all 14 SVG placeholder assets and accessibility attributes",
+            "description": "Perform a final audit of all 14 generated SVG files to verify file existence, dimensions, file sizes, accessibility attributes, and correct rendering across browsers.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "details": "1. Verify all 14 files exist in `public/images/`:\n   - `app-icon-placeholder.svg`\n   - `hero-screenshot-placeholder.svg`\n   - `feature-1-placeholder.svg` through `feature-6-placeholder.svg`\n   - `screenshot-1-placeholder.svg` through `screenshot-6-placeholder.svg`\n2. For each file, check:\n   - `role=\"img\"` attribute present\n   - `aria-label` attribute present and descriptive\n   - `xmlns=\"http://www.w3.org/2000/svg\"` present\n   - Explicit `width` and `height` attributes match spec (64x64 or 390x844)\n   - `viewBox` matches spec\n   - File size under 2KB (use `ls -la` or `wc -c`)\n3. Open each SVG in Chrome and Firefox to confirm valid rendering with no broken shapes or text\n4. Optionally run W3C SVG validator on a sample of files\n5. Create a brief checklist confirming all files pass validation",
+            "status": "pending",
+            "testStrategy": "Run a shell script or manual check to list all 14 files and their sizes. Open each in browser. Use browser DevTools to inspect that aria-label and role attributes are present. Confirm no SVG parsing errors in console. Spot-check 2–3 files with W3C validator."
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Root Layout: RootLayout Component with Font, Metadata, and Global CSS",
+        "description": "Implement `app/layout.tsx` as the root layout with metadata (SEO, OGP), global CSS import, and system font configuration. Set up Server Component architecture.",
+        "status": "pending",
+        "dependencies": [
+          2,
+          3
+        ],
+        "priority": "high",
+        "details": "**`app/layout.tsx`:**\n```typescript\nimport type { Metadata } from 'next';\nimport './globals.css';\n\nexport const metadata: Metadata = {\n  title: 'Drive.log — Every Drive, Documented',\n  description: 'Record your drives with one tap. Track GPS routes, speed, and altitude. The ultimate drive logging app for iOS.',\n  keywords: ['drive log', 'GPS tracker', 'route recording', 'iOS app', 'driving app'],\n  metadataBase: new URL('https://drivelog.app'), // update with actual domain\n  openGraph: {\n    title: 'Drive.log — Every Drive, Documented',\n    description: 'Record your drives with one tap.',\n    url: 'https://drivelog.app',\n    siteName: 'Drive.log',\n    images: [{ url: '/images/og-image.png', width: 1200, height: 630 }],\n    locale: 'ja_JP',\n    alternateLocale: 'en_US',\n    type: 'website',\n  },\n  twitter: {\n    card: 'summary_large_image',\n    title: 'Drive.log — Every Drive, Documented',\n    description: 'Record your drives with one tap.',\n  },\n  icons: {\n    icon: '/images/app-icon-placeholder.svg',\n    apple: '/images/app-icon-placeholder.svg',\n  },\n  robots: { index: true, follow: true },\n};\n\nexport default function RootLayout({ children }: { children: React.ReactNode }) {\n  return (\n    <html lang=\"ja\">\n      <body>{children}</body>\n    </html>\n  );\n}\n```\n\nKey considerations:\n- Import `globals.css` here (only place)\n- `lang` attribute defaults to 'ja' (LanguageSwitcher will update via client-side)\n- Add `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />`\n- Add JSON-LD structured data script for the app (SoftwareApplication schema):\n  ```json\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareApplication\",\n    \"name\": \"Drive.log\",\n    \"operatingSystem\": \"iOS\",\n    \"applicationCategory\": \"UtilitiesApplication\",\n    \"offers\": { \"@type\": \"Offer\", \"price\": \"0\" }\n  }\n  ```\n- No external font imports (system-ui from CSS)",
+        "testStrategy": "Run `pnpm build` and verify metadata is rendered in HTML source. Check OGP tags using opengraph.xyz or similar. Verify `lang` attribute is set. Validate HTML with W3C validator. Test with Lighthouse for SEO score. Check structured data with Google Rich Results Test.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create globals.css with system font and base styles",
+            "description": "Create the app/globals.css file with system-ui font stack, CSS reset/base styles, and any global custom properties needed for the project. This is the only place global CSS is imported.",
+            "dependencies": [],
+            "details": "Create `app/globals.css` with: (1) CSS custom properties for design tokens (colors, spacing, etc.), (2) system-ui font stack: `font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;`, (3) box-sizing reset, margin/padding reset on body and html, (4) base body styles including background color and text color, (5) a `.container` utility class with max-width and horizontal padding for layout consistency. Ensure no external font imports (@import from Google Fonts etc.) are present.",
+            "status": "pending",
+            "testStrategy": "Verify the file exists and compiles without errors during `pnpm build`. Check that system font is applied in browser dev tools. Confirm no network requests for external fonts in Lighthouse."
+          },
+          {
+            "id": 2,
+            "title": "Define and export the Next.js Metadata object with SEO, OGP, and Twitter Card",
+            "description": "Implement the full `metadata` export in `app/layout.tsx` using Next.js Metadata API, covering title, description, keywords, metadataBase, OpenGraph, Twitter Card, icons, and robots directives.",
+            "dependencies": [
+              1
+            ],
+            "details": "In `app/layout.tsx`, add `import type { Metadata } from 'next'` and export `const metadata: Metadata` with: title `'Drive.log — Every Drive, Documented'`, description (full text), keywords array, `metadataBase: new URL('https://drivelog.app')`, `openGraph` object with title/description/url/siteName/images (1200x630 og-image.png)/locale `ja_JP`/alternateLocale `en_US`/type `website`, `twitter` object with card `summary_large_image`, title, description, `icons` with icon and apple both pointing to `/images/app-icon-placeholder.svg`, and `robots: { index: true, follow: true }`. Also add `viewport` metadata: `export const viewport = { width: 'device-width', initialScale: 1 }` using the Next.js Viewport export (or add manually if Next.js version requires it).",
+            "status": "pending",
+            "testStrategy": "Run `pnpm build` and inspect the generated HTML source to verify all meta tags are present. Use opengraph.xyz to validate OGP tags. Check Twitter Card using Twitter Card Validator. Verify robots meta tag is present."
+          },
+          {
+            "id": 3,
+            "title": "Implement JSON-LD SoftwareApplication structured data script",
+            "description": "Add a JSON-LD structured data `<script>` tag inside the RootLayout component for SoftwareApplication schema to improve SEO rich results.",
+            "dependencies": [
+              2
+            ],
+            "details": "Inside the `RootLayout` function in `app/layout.tsx`, add a `<script>` element with `type='application/ld+json'` and `dangerouslySetInnerHTML` containing the serialized JSON-LD object: `{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Drive.log', 'operatingSystem': 'iOS', 'applicationCategory': 'UtilitiesApplication', 'offers': { '@type': 'Offer', 'price': '0' } }`. Use `JSON.stringify` to serialize. Place the script tag inside the `<head>` implicitly via Next.js layout conventions or directly inside `<body>` before `{children}` (Next.js App Router places scripts in head when using `<head>` tag explicitly, or use next/script). Prefer placing it directly in the `<html>` body as a sibling or use Next.js Script component with `strategy='beforeInteractive'`.",
+            "status": "pending",
+            "testStrategy": "Use Google Rich Results Test (https://search.google.com/test/rich-results) to validate the structured data. Inspect page source to confirm script tag is rendered with correct JSON-LD content. Verify no JSON parsing errors in browser console."
+          },
+          {
+            "id": 4,
+            "title": "Assemble RootLayout component with html/body structure and correct lang attribute",
+            "description": "Implement the `RootLayout` default export function that renders the `<html lang='ja'>` and `<body>` structure, imports globals.css, and wires together all metadata and structured data.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "In `app/layout.tsx`, implement `export default function RootLayout({ children }: { children: React.ReactNode })` as a Server Component (no `'use client'` directive). The component should: (1) return `<html lang='ja'>` — note this default will be overridden client-side by LanguageSwitcher later, (2) render `<body>{children}</body>` inside html, (3) include the JSON-LD script tag from subtask 3 inside body or head, (4) ensure `import './globals.css'` is at the top of the file as the only global CSS import in the entire project. Keep the component as a pure Server Component with no hooks, no state, no event handlers.",
+            "status": "pending",
+            "testStrategy": "Run `pnpm dev` and inspect the rendered HTML. Verify `<html lang='ja'>` is present. Verify `<body>` contains children. Confirm `globals.css` styles are applied. Run `pnpm build` to ensure no server/client boundary violations. Check there are no TypeScript errors."
+          },
+          {
+            "id": 5,
+            "title": "Validate layout with build, Lighthouse, and structured data tools",
+            "description": "Run a full validation pass on the completed app/layout.tsx: production build, Lighthouse SEO audit, W3C HTML validation, and Google Rich Results Test for structured data.",
+            "dependencies": [
+              4
+            ],
+            "details": "Perform the following validation steps: (1) Run `pnpm build && pnpm start` and verify no build errors or TypeScript errors, (2) Open browser DevTools and inspect `<head>` to confirm all meta tags are present (title, description, og:*, twitter:*, icons, robots), (3) Run Lighthouse in Chrome DevTools on the local production build and target SEO score ≥ 90, (4) Submit the page URL or HTML source to https://validator.w3.org/ for HTML validity — fix any errors found, (5) Submit to Google Rich Results Test to confirm SoftwareApplication schema is valid and eligible for rich results, (6) Verify viewport meta tag is present and correct, (7) Confirm no external font network requests appear in the Network tab. Document any issues found and fix them before marking complete.",
+            "status": "pending",
+            "testStrategy": "All of: `pnpm build` exits with code 0, Lighthouse SEO ≥ 90, W3C validator shows no errors, Google Rich Results Test shows valid SoftwareApplication entity, no external font requests in Network tab, all OGP tags verified via opengraph.xyz."
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "LanguageSwitcher Client Component",
+        "description": "Implement the `LanguageSwitcher` Client Component that manages JA/EN language state using localStorage, updates the HTML lang attribute, and provides context/state to other components.",
+        "status": "pending",
+        "dependencies": [
+          3,
+          5
+        ],
+        "priority": "high",
+        "details": "**Architecture Decision:** Since SSG doesn't support server-side language switching, use a React Context + Client Component approach.\n\n**`app/_components/LanguageSwitcher/LanguageSwitcher.tsx`:**\n```typescript\n'use client';\nimport { createContext, useContext, useState, useEffect } from 'react';\nimport type { Language } from '@/types';\n// ... context and component\n```\n\n1. **Create `LanguageContext`** (in `app/_lib/languageContext.tsx` or within LanguageSwitcher):\n   - `createContext<{ lang: Language; setLang: (l: Language) => void }>`\n   - Export `useLanguage()` hook\n\n2. **`LanguageProvider`** (Client Component, wraps children in layout or page):\n   - `useState<Language>('ja')` as default\n   - `useEffect` to read from `localStorage.getItem('lang')` on mount\n   - `useEffect` to write to `localStorage` and update `document.documentElement.lang` on lang change\n\n3. **`LanguageSwitcher` Component:**\n   - Uses `useLanguage()` hook\n   - Renders two buttons: 'JA' and 'EN'\n   - Active language button has distinct style (bold, underline, or color)\n   - `aria-pressed` on active button\n   - `aria-label=\"Switch to English\"` / `\"日本語に切り替え\"`\n\n4. **`LanguageSwitcher.module.css`:**\n   - Flex container, gap between buttons\n   - `.btn` — transparent background, cursor pointer, font styling\n   - `.active` — primary color, font-weight: 700\n   - `.divider` — thin separator between JA/EN\n\n**Usage:** Wrap page content with `LanguageProvider` in `app/layout.tsx` or `app/page.tsx`.\n\nAll other Client Components use `useLanguage()` to get current `lang` and call `getTranslations(lang)`.",
+        "testStrategy": "Write React Testing Library tests: render LanguageSwitcher, click 'EN', verify lang changes to 'en'. Verify localStorage is read on mount. Verify `document.documentElement.lang` is updated. Test keyboard navigation (Tab, Enter). Test `aria-pressed` attribute changes. Test that switching back to 'JA' works.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implement LanguageContext and LanguageProvider in _lib/languageContext.tsx",
+            "description": "Create the LanguageContext, useLanguage hook, and LanguageProvider Client Component with localStorage persistence and document.documentElement.lang updates.",
+            "dependencies": [],
+            "details": "Create `app/_lib/languageContext.tsx` as a `'use client'` module. Define the `Language` type ('ja' | 'en') if not already in `@/types`. Use `createContext<{ lang: Language; setLang: (l: Language) => void }>` with a default value. Implement `useLanguage()` hook that calls `useContext(LanguageContext)` and throws if used outside provider. Implement `LanguageProvider` component: (1) `useState<Language>('ja')` as initial state, (2) first `useEffect` with empty deps that reads `localStorage.getItem('lang')` on mount and calls `setLang` if a valid value is found — guard against SSR by checking `typeof window !== 'undefined'`, (3) second `useEffect` that watches `lang` and writes to `localStorage.setItem('lang', lang)` and updates `document.documentElement.lang = lang`. Wrap children in `<LanguageContext.Provider value={{ lang, setLang }}>`. Export `LanguageContext`, `LanguageProvider`, and `useLanguage`. Integrate `LanguageProvider` into `app/layout.tsx` wrapping the body children.",
+            "status": "pending",
+            "testStrategy": "Unit test LanguageProvider: verify default lang is 'ja', verify localStorage value is read on mount (mock localStorage), verify document.documentElement.lang is updated when lang changes, verify setLang updates state, verify useLanguage throws when used outside provider."
+          },
+          {
+            "id": 2,
+            "title": "Implement LanguageSwitcher UI component with CSS module",
+            "description": "Build the LanguageSwitcher Client Component with JA/EN toggle buttons, active state styling, accessible aria attributes, and corresponding CSS module.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create `app/_components/LanguageSwitcher/LanguageSwitcher.tsx` as a `'use client'` component. Import `useLanguage` from `@/_lib/languageContext`. Render a `<div>` or `<nav>` with `className={styles.container}`. Inside, render two `<button>` elements: one for 'JA' and one for 'EN'. For each button: apply `className={lang === targetLang ? styles.active : styles.btn}`, set `aria-pressed={lang === targetLang}`, set `aria-label` to `'Switch to English'` for EN button and `'日本語に切り替え'` for JA button, and call `setLang(targetLang)` on click. Optionally render a `<span className={styles.divider}>|</span>` between buttons. Create `LanguageSwitcher.module.css` with: `.container { display: flex; align-items: center; gap: 4px; }`, `.btn { background: transparent; border: none; cursor: pointer; font-size: 0.875rem; padding: 4px 8px; color: inherit; }`, `.active { font-weight: 700; color: var(--color-primary, #007aff); text-decoration: underline; }`, `.divider { color: var(--color-muted, #ccc); user-select: none; }`.",
+            "status": "pending",
+            "testStrategy": "Render LanguageSwitcher wrapped in LanguageProvider. Verify JA and EN buttons are present. Verify initial active button is JA. Click EN button and verify aria-pressed changes to true on EN and false on JA. Verify aria-labels are correct. Verify active CSS class is applied to correct button."
+          },
+          {
+            "id": 3,
+            "title": "Write Vitest/RTL tests for LanguageContext, LanguageProvider, and LanguageSwitcher",
+            "description": "Implement comprehensive test suite covering localStorage hydration, state transitions, DOM side effects, keyboard navigation, and aria attribute correctness.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Create `app/_lib/languageContext.test.tsx` and `app/_components/LanguageSwitcher/LanguageSwitcher.test.tsx`. Use Vitest and React Testing Library. Setup: use `beforeEach` to clear localStorage and reset `document.documentElement.lang`. **LanguageProvider tests:** (1) default lang is 'ja' and `document.documentElement.lang` is 'ja' on mount; (2) reads 'en' from localStorage on mount and updates lang to 'en' (mock `localStorage.getItem` to return 'en'); (3) calling `setLang('en')` writes 'en' to localStorage and updates `document.documentElement.lang` to 'en'; (4) `useLanguage()` throws error when used outside LanguageProvider. **LanguageSwitcher tests:** (1) renders JA and EN buttons; (2) clicking EN sets `aria-pressed='true'` on EN and `aria-pressed='false'` on JA; (3) clicking JA after EN reverts state; (4) keyboard navigation: Tab focuses JA then EN, Enter on focused button triggers language change (use `userEvent.keyboard`); (5) aria-label values are correct for both buttons; (6) document.documentElement.lang updates to 'en' after clicking EN button. Mock localStorage using `vi.stubGlobal` or `jsdom`'s built-in localStorage. Use `@testing-library/user-event` for user interactions.",
+            "status": "pending",
+            "testStrategy": "Run `npx vitest run` to execute all tests. Ensure 100% passing. Check coverage report for LanguageContext and LanguageSwitcher files aiming for >90% coverage. Verify no console warnings about missing act() wrappers."
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Header Component with Navigation and Sticky Behavior",
+        "description": "Implement the Header component with logo, navigation links (section scroll), language switcher, sticky behavior with backdrop blur on scroll, and mobile hamburger menu.",
+        "status": "pending",
+        "dependencies": [
+          2,
+          3,
+          6
+        ],
+        "priority": "high",
+        "details": "**`app/_components/Header/Header.tsx`:**\n- Server Component wrapper that renders client parts\n- Logo: `<Image src=\"/images/app-icon-placeholder.svg\" width={32} height={32} />` + 'Drive.log' text\n- Nav links scroll to section IDs: `#about`, `#features`, `#pricing`, `#download`\n- LanguageSwitcher embedded in header\n\n**Client portions** (extract `HeaderClient.tsx` or use `'use client'` for the whole Header since it needs scroll + menu state):\n\n1. **Sticky + Scroll Effect:**\n   ```typescript\n   const [scrolled, setScrolled] = useState(false);\n   useEffect(() => {\n     const handler = () => setScrolled(window.scrollY > 20);\n     window.addEventListener('scroll', handler, { passive: true });\n     return () => window.removeEventListener('scroll', handler);\n   }, []);\n   ```\n   Apply `.scrolled` class when scrolled = true\n\n2. **Hamburger Menu (mobile):**\n   ```typescript\n   const [menuOpen, setMenuOpen] = useState(false);\n   ```\n   - Button with `aria-expanded`, `aria-controls=\"mobile-nav\"`\n   - Three-line icon using CSS (spans), transitions to X\n   - Mobile nav overlay/drawer slides down\n   - Close on nav link click\n\n3. **`Header.module.css`:**\n   ```css\n   .header { position: sticky; top: 0; z-index: 100; transition: background 0.3s, backdrop-filter 0.3s; }\n   .scrolled { background: var(--color-header-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-border); }\n   .nav { display: flex; gap: 2rem; list-style: none; }\n   .navLink { color: var(--color-text-secondary); transition: color 0.2s; }\n   .navLink:hover { color: var(--color-primary); }\n   /* Mobile menu styles */\n   @media (max-width: 768px) { .nav { display: none; } .nav.open { display: flex; flex-direction: column; } }\n   ```\n\n**Translations:** Use `useLanguage()` to get lang, then `getTranslations(lang).nav`\n\n**Accessibility:** `<header>`, `<nav aria-label=\"Main navigation\">`, `role=\"button\"` on hamburger",
+        "testStrategy": "Test: header renders with logo and nav links. Scroll event triggers `.scrolled` class. Hamburger toggles mobile menu open/closed. Nav links have correct `href` values. Language switcher is present. Keyboard navigation works (Tab through links, Enter/Space on hamburger). Test with React Testing Library for component states.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Header structure, logo, navigation links, and LanguageSwitcher integration",
+            "description": "Create the Header component file structure with the logo (Next.js Image + 'Drive.log' text), anchor navigation links scrolling to section IDs (#about, #features, #pricing, #download), and embed the LanguageSwitcher component. Set up the 'use client' directive and useLanguage/getTranslations for i18n nav labels.",
+            "dependencies": [],
+            "details": "Create `app/_components/Header/Header.tsx` with `'use client'`. Import Next.js `Image` and render the logo as `<Image src='/images/app-icon-placeholder.svg' width={32} height={32} alt='Drive.log' />` alongside the 'Drive.log' text. Build the `<header>` semantic element wrapping a container div. Render `<nav aria-label='Main navigation'>` with an unordered list of anchor links: `<a href='#about'>`, `<a href='#features'>`, `<a href='#pricing'>`, `<a href='#download'>`. Use `useLanguage()` and `getTranslations(lang).nav` for translated link labels. Embed `<LanguageSwitcher />` in the header layout. Wire up CSS module class references for `.header`, `.logo`, `.nav`, `.navLink` (without styles yet).",
+            "status": "pending",
+            "testStrategy": "Render Header in React Testing Library; assert logo image src and alt are correct; assert all four nav anchor hrefs (#about, #features, #pricing, #download) exist; assert LanguageSwitcher is present in the DOM; assert nav labels update when language is switched between JA and EN."
+          },
+          {
+            "id": 2,
+            "title": "Scroll detection hook and sticky/backdrop-blur visual effect via CSS class toggle",
+            "description": "Implement the scroll detection logic inside the Header client component using useState and useEffect with a passive scroll event listener. Toggle a `.scrolled` CSS module class on the `<header>` element when window.scrollY exceeds 20px to trigger the sticky backdrop-blur visual transition.",
+            "dependencies": [
+              1
+            ],
+            "details": "Inside `Header.tsx` (already `'use client'`), add: `const [scrolled, setScrolled] = useState(false);` and a `useEffect` that registers `window.addEventListener('scroll', handler, { passive: true })` where `handler = () => setScrolled(window.scrollY > 20)`. Return the cleanup `window.removeEventListener('scroll', handler)`. Apply the conditional class to `<header>`: `className={\\`${styles.header} ${scrolled ? styles.scrolled : ''}\\`}`. In `Header.module.css`, define `.header { position: sticky; top: 0; z-index: 100; transition: background 0.3s, backdrop-filter 0.3s; }` and `.scrolled { background: var(--color-header-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-border); }`.",
+            "status": "pending",
+            "testStrategy": "In RTL tests, mock window.scrollY and fire a scroll event; assert the `.scrolled` class is applied to the header element when scrollY > 20 and absent when scrollY <= 20. Visually verify blur and background transition in browser by scrolling the landing page."
+          },
+          {
+            "id": 3,
+            "title": "Mobile hamburger menu with CSS animation, drawer open/close state, and close-on-link-click behavior",
+            "description": "Add the mobile hamburger button with three CSS spans that animate to an X when open, manage the menuOpen boolean state, render a mobile nav drawer that slides/fades open, and close the menu when any nav link is clicked.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Add `const [menuOpen, setMenuOpen] = useState(false);` to Header. Create a `<button>` with `aria-expanded={menuOpen}`, `aria-controls='mobile-nav'`, `aria-label='Toggle navigation menu'` and three `<span>` children styled as horizontal lines via CSS. In `.hamburger` and `.hamburgerOpen` CSS classes, transition the spans: top span rotates 45deg and translates, middle span fades to opacity 0, bottom span rotates -45deg and translates (forming an X). Render `<ul id='mobile-nav' className={\\`${styles.nav} ${menuOpen ? styles.open : ''}\\`}>`. Add `onClick={() => setMenuOpen(false)}` to each nav `<a>` tag so the drawer closes on navigation. Add `onClick={() => setMenuOpen(prev => !prev)}` to the hamburger button.",
+            "status": "pending",
+            "testStrategy": "In RTL, simulate click on hamburger button; assert aria-expanded becomes 'true' and mobile nav gains the open class. Simulate click on a nav link; assert menuOpen returns to false and aria-expanded is 'false'. Verify keyboard Enter/Space on hamburger triggers toggle. Check CSS X animation visually on narrow viewport."
+          },
+          {
+            "id": 4,
+            "title": "CSS module completion with all states, hover transitions, responsive breakpoints, and full accessibility attributes",
+            "description": "Finalize `Header.module.css` with all required rules: base header layout, scrolled state with backdrop-filter, nav hover color transitions, mobile breakpoint hiding desktop nav and showing hamburger, open drawer styles, and hamburger span-to-X animation. Ensure all accessibility attributes (aria-expanded, aria-controls, aria-label on nav and button) are wired in the component markup.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "Complete `Header.module.css` with: `.header` (sticky, z-index, flex layout, transition), `.scrolled` (backdrop-filter blur, border-bottom), `.logo` (flex, align-items center, gap), `.nav` (display flex, gap 2rem, list-style none, align-items center), `.navLink` (color var(--color-text-secondary), text-decoration none, transition color 0.2s), `.navLink:hover` (color var(--color-primary)), `.hamburger` (display none, flex-direction column, gap 5px, cursor pointer, background none, border none), `.hamburger span` (display block, width 24px, height 2px, background currentColor, transition transform 0.3s, opacity 0.3s), `.hamburgerOpen span:nth-child(1)` (rotate/translate), `.hamburgerOpen span:nth-child(2)` (opacity 0), `.hamburgerOpen span:nth-child(3)` (rotate/translate), `@media (max-width: 768px)` showing `.hamburger` as flex, hiding `.nav` unless `.nav.open`. Verify all aria attributes are present: `aria-expanded`, `aria-controls='mobile-nav'`, `<nav aria-label='Main navigation'>`, `<header role` implicit semantic. Run axe or manual keyboard tab-through to validate accessibility.",
+            "status": "pending",
+            "testStrategy": "Snapshot test the rendered Header HTML to assert aria attributes are present. Use axe-core (jest-axe) to check for accessibility violations. Resize viewport to 768px and below in browser to verify hamburger appears and desktop nav hides. Verify smooth CSS transitions for color hover and backdrop blur manually in browser."
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Hero Section Component",
+        "description": "Implement the Hero section with tagline, description, App Store download button, iOS badge, and placeholder screenshot image.",
+        "status": "pending",
+        "dependencies": [
+          2,
+          3,
+          6
+        ],
+        "priority": "high",
+        "details": "**`app/_components/Hero/Hero.tsx`** (`'use client'` for language):\n\n```typescript\n'use client';\nimport { useLanguage } from '@/_lib/languageContext';\nimport { getTranslations } from '@/_lib/translations';\nimport Image from 'next/image';\nimport styles from './Hero.module.css';\n\nexport default function Hero() {\n  const { lang } = useLanguage();\n  const t = getTranslations(lang).hero;\n  return (\n    <section id=\"about\" className={styles.hero}>\n      <div className={`container ${styles.content}`}>\n        <div className={styles.text}>\n          <h1 className={styles.tagline}>{t.tagline}</h1>\n          <p className={styles.description}>{t.description}</p>\n          <a\n            href=\"https://apps.apple.com/us/app/drive-log/id6748684990\"\n            className={styles.appStoreBtn}\n            target=\"_blank\" rel=\"noopener noreferrer\"\n            aria-label={t.downloadBtn}\n          >\n            {/* App Store SVG badge or text button */}\n            {t.downloadBtn}\n          </a>\n          <p className={styles.badge}>{t.badge}</p>\n        </div>\n        <div className={styles.screenshot}>\n          <Image\n            src=\"/images/hero-screenshot-placeholder.svg\"\n            alt=\"Drive.log app screenshot\"\n            width={390} height={844}\n            priority\n            className={styles.screenshotImg}\n          />\n        </div>\n      </div>\n    </section>\n  );\n}\n```\n\n**`Hero.module.css`:**\n```css\n.hero { min-height: 100vh; display: flex; align-items: center; background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-bg-secondary) 100%); padding: var(--spacing-section) 0; }\n.content { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }\n.tagline { font-size: var(--font-size-5xl); font-weight: 800; line-height: 1.1; color: var(--color-text); }\n.description { font-size: var(--font-size-lg); color: var(--color-text-secondary); margin: 1.5rem 0 2rem; line-height: 1.7; }\n.appStoreBtn { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--color-primary); color: white; padding: 0.875rem 2rem; border-radius: var(--border-radius-lg); font-size: var(--font-size-base); font-weight: 600; transition: background 0.2s, transform 0.2s; }\n.appStoreBtn:hover { background: var(--color-primary-dark); transform: translateY(-1px); }\n.badge { font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-top: 0.75rem; }\n.screenshotImg { max-width: 100%; height: auto; border-radius: var(--border-radius-xl); box-shadow: var(--shadow-lg); }\n@media (max-width: 768px) { .content { grid-template-columns: 1fr; text-align: center; } .tagline { font-size: var(--font-size-3xl); } }\n```\n\n**Notes:** Use `priority` on hero image for LCP optimization. Include App Store SVG badge if available, otherwise styled button.",
+        "testStrategy": "Test: correct text renders in JA/EN. App Store button has correct href. Screenshot image renders with correct src/alt. Language switch updates text. Mobile layout shows single column. Test `priority` prop on Image. Verify no layout shift (CLS) in Lighthouse.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create Hero component file structure and directory",
+            "description": "Set up the Hero component directory at `app/_components/Hero/` and create the `Hero.tsx` and `Hero.module.css` files with the correct boilerplate, imports, and file-level directives.",
+            "dependencies": [],
+            "details": "Create the directory `app/_components/Hero/`. Add `Hero.tsx` with `'use client'` directive at the top and import statements for `useLanguage`, `getTranslations`, `next/image`, and the CSS module. Add `Hero.module.css` as an empty file to unblock parallel work. Ensure the default export function `Hero` is defined and exported. Also create or ensure a placeholder image exists at `public/images/hero-screenshot-placeholder.svg` (a simple SVG rectangle is sufficient).",
+            "status": "pending",
+            "testStrategy": "Verify that the directory and both files exist. Confirm the component can be imported without compile errors. Check that the placeholder SVG is accessible at the correct public path."
+          },
+          {
+            "id": 2,
+            "title": "Implement Hero component JSX with language-aware content",
+            "description": "Build the full JSX structure of the Hero component using the `useLanguage` hook and `getTranslations` to render the tagline `<h1>`, description `<p>`, App Store `<a>` button, and iOS badge `<p>` in both English and Japanese.",
+            "dependencies": [
+              1
+            ],
+            "details": "Inside `Hero()`, call `useLanguage()` to get `lang` and `getTranslations(lang).hero` to get `t`. Return a `<section id='about'>` containing a container `<div>`. Inside, create `styles.text` div with: (1) `<h1 className={styles.tagline}>{t.tagline}</h1>`, (2) `<p className={styles.description}>{t.description}</p>`, (3) `<a href='https://apps.apple.com/us/app/drive-log/id6748684990' className={styles.appStoreBtn} target='_blank' rel='noopener noreferrer' aria-label={t.downloadBtn}>{t.downloadBtn}</a>`, (4) `<p className={styles.badge}>{t.badge}</p>`. Confirm translation keys `hero.tagline`, `hero.description`, `hero.downloadBtn`, and `hero.badge` exist in both locale translation files.",
+            "status": "pending",
+            "testStrategy": "Render the component in isolation with mocked `useLanguage` returning 'en' and 'ja'. Assert that the correct translated strings appear for each locale. Confirm the App Store link `href` is exactly `https://apps.apple.com/us/app/drive-log/id6748684990`. Verify `aria-label` on the button equals `t.downloadBtn`."
+          },
+          {
+            "id": 3,
+            "title": "Add Next.js Image component for hero screenshot with LCP optimization",
+            "description": "Integrate the `next/image` `<Image>` component for the hero screenshot in the right column of the two-column grid, with `priority` prop set for LCP optimization, correct `src`, `alt`, `width`, and `height` attributes.",
+            "dependencies": [
+              2
+            ],
+            "details": "Add a `<div className={styles.screenshot}>` sibling to the `styles.text` div. Inside render: `<Image src='/images/hero-screenshot-placeholder.svg' alt='Drive.log app screenshot' width={390} height={844} priority className={styles.screenshotImg} />`. The `priority` prop instructs Next.js to preload this image, reducing LCP time. Confirm `next/image` is imported from `'next/image'`. Do not use a raw `<img>` tag. Ensure `public/images/hero-screenshot-placeholder.svg` is present (from subtask 1).",
+            "status": "pending",
+            "testStrategy": "Verify the rendered HTML contains a `<img>` with the correct `src` (or Next.js-optimized path), `alt='Drive.log app screenshot'`, and that the Next.js image component emits a `<link rel='preload'>` in the document head. Run Lighthouse and confirm LCP image is preloaded. Check no `<Image>` width/height warnings in the console."
+          },
+          {
+            "id": 4,
+            "title": "Write Hero.module.css with two-column grid, typography, and responsive styles",
+            "description": "Populate `Hero.module.css` with all required CSS module classes: `.hero`, `.content`, `.text`, `.tagline`, `.description`, `.appStoreBtn` with hover animation, `.badge`, `.screenshot`, `.screenshotImg`, and a media query for single-column mobile layout.",
+            "dependencies": [
+              1
+            ],
+            "details": "Use CSS custom properties from the global design tokens (e.g., `--color-bg`, `--color-primary`, `--font-size-5xl`, `--spacing-section`, `--border-radius-lg`, `--shadow-lg`). `.hero`: `min-height: 100vh; display: flex; align-items: center; background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-bg-secondary) 100%); padding: var(--spacing-section) 0;`. `.content`: `display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;`. `.tagline`: `font-size: var(--font-size-5xl); font-weight: 800; line-height: 1.1; color: var(--color-text);`. `.appStoreBtn`: `display: inline-flex; align-items: center; gap: 0.5rem; background: var(--color-primary); color: white; padding: 0.875rem 2rem; border-radius: var(--border-radius-lg); font-weight: 600; transition: background 0.2s, transform 0.2s;`. `.appStoreBtn:hover`: `background: var(--color-primary-dark); transform: translateY(-1px);`. `@media (max-width: 768px)`: `.content { grid-template-columns: 1fr; text-align: center; }` and `.tagline { font-size: var(--font-size-3xl); }`.",
+            "status": "pending",
+            "testStrategy": "Visual regression test at 1280px (two-column) and 375px (single-column). Confirm `.appStoreBtn` hover transition is applied. Verify `.screenshotImg` has `border-radius` and `box-shadow`. Check that no CSS variable references are undefined by inspecting computed styles. Run CSS linter."
+          },
+          {
+            "id": 5,
+            "title": "Integration test and accessibility audit of the Hero section",
+            "description": "Write integration tests covering bilingual text rendering, App Store button attributes, screenshot image props, language switching behavior, mobile responsive layout, and run an accessibility audit to ensure no WCAG violations.",
+            "dependencies": [
+              2,
+              3,
+              4
+            ],
+            "details": "Write tests using React Testing Library: (1) Render with `lang='en'` and assert English `t.tagline`, `t.description`, `t.downloadBtn`, `t.badge` appear. (2) Render with `lang='ja'` and assert Japanese translations appear. (3) Query the App Store `<a>` and assert `href`, `target='_blank'`, `rel='noopener noreferrer'`, and `aria-label`. (4) Query the `<img>` and assert `alt='Drive.log app screenshot'` and that `priority` results in preload behavior. (5) Use `@axe-core/react` or `jest-axe` to run accessibility audit on the rendered component and assert no violations. (6) Snapshot test to catch unintended markup changes. Manually verify in browser: mobile single-column at 375px, two-column at 1024px+, hover animation on button, gradient background visible.",
+            "status": "pending",
+            "testStrategy": "All RTL tests pass. `jest-axe` reports zero accessibility violations. Lighthouse audit on the page shows LCP image preloaded and CLS < 0.1. Manual browser check confirms responsive breakpoints and hover states work correctly in Chrome, Firefox, and Safari."
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Core Features Section Component (3-Column)",
+        "description": "Implement the Core Features section with 3-column card layout showcasing the three main features: One-Tap Recording, Advanced Route Editing, and Comprehensive Analytics.",
+        "status": "pending",
+        "dependencies": [
+          2,
+          3,
+          6
+        ],
+        "priority": "medium",
+        "details": "**`app/_components/CoreFeatures/CoreFeatures.tsx`** (`'use client'`):\n\n```typescript\n'use client';\nexport default function CoreFeatures() {\n  const { lang } = useLanguage();\n  const t = getTranslations(lang).coreFeatures;\n  return (\n    <section id=\"features\" className={styles.section}>\n      <div className=\"container\">\n        <h2 className={styles.title}>{t.sectionTitle}</h2>\n        <div className={styles.grid}>\n          {t.features.map((feature, i) => (\n            <article key={i} className={styles.card}>\n              <div className={styles.icon}>{/* SVG icon per feature */}</div>\n              <h3 className={styles.cardTitle}>{feature.title}</h3>\n              <p className={styles.cardDesc}>{feature.description}</p>\n              <ul className={styles.bullets}>\n                {feature.bullets.map((b, j) => (\n                  <li key={j}>{b}</li>\n                ))}\n              </ul>\n            </article>\n          ))}\n        </div>\n      </div>\n    </section>\n  );\n}\n```\n\n**Icons** (inline SVG or CSS-based):\n- Feature 1 (Recording): location/GPS pin icon\n- Feature 2 (Editing): pencil/edit icon  \n- Feature 3 (Analytics): chart/graph icon\n\n**`CoreFeatures.module.css`:**\n```css\n.section { padding: var(--spacing-section) 0; background: var(--color-bg-secondary); }\n.title { font-size: var(--font-size-3xl); font-weight: 700; text-align: center; margin-bottom: 3rem; }\n.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }\n.card { background: var(--color-card-bg); border-radius: var(--border-radius-xl); padding: 2rem; box-shadow: var(--shadow-md); border: 1px solid var(--color-border); transition: transform 0.2s, box-shadow 0.2s; }\n.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }\n.icon { width: 48px; height: 48px; background: var(--color-primary); border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; color: white; }\n.cardTitle { font-size: var(--font-size-xl); font-weight: 700; margin-bottom: 0.75rem; }\n.bullets { list-style: none; color: var(--color-text-secondary); font-size: var(--font-size-sm); }\n.bullets li::before { content: '✓ '; color: var(--color-primary); }\n@media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }\n@media (min-width: 769px) and (max-width: 1024px) { .grid { grid-template-columns: repeat(2, 1fr); } }\n```\n\n**Scroll animation:** Add `animation: fadeInUp 0.6s ease both` with `animation-timeline: view()` or CSS `@keyframes` triggered by intersection. Use CSS `animation-delay` for staggered effect.",
+        "testStrategy": "Test: all 3 cards render with correct titles and bullets in both languages. Language switch updates all text. Cards are accessible with proper heading hierarchy. Test responsive layout at 375px, 768px, 1280px viewports. Verify hover states work. Test with screen reader for card content.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Set up CoreFeatures component file structure and translation integration",
+            "description": "Create the CoreFeatures directory, component file (CoreFeatures.tsx), and CSS module (CoreFeatures.module.css). Wire up the useLanguage hook and getTranslations to pull coreFeatures translation data for both EN and JA locales.",
+            "dependencies": [],
+            "details": "Create `app/_components/CoreFeatures/` directory. Add `CoreFeatures.tsx` with `'use client'` directive. Import `useLanguage` from `@/_lib/languageContext` and `getTranslations` from `@/_lib/translations`. Destructure `lang` from `useLanguage()` and set `const t = getTranslations(lang).coreFeatures`. Create an `index.ts` barrel export. Ensure the translation shape includes `sectionTitle` (string) and `features` (array with `title`, `description`, and `bullets` fields). Verify both EN and JA translation files have the `coreFeatures` key populated with all three feature entries before proceeding.",
+            "status": "pending",
+            "testStrategy": "Confirm the component renders without errors in both EN and JA locales. Check that `t.sectionTitle` and `t.features` are correctly typed and populated. Unit test that switching language context causes the component to re-render with updated strings."
+          },
+          {
+            "id": 2,
+            "title": "Implement CSS module with responsive grid layout and card styles",
+            "description": "Create CoreFeatures.module.css with the full CSS specification: section padding, 3-col desktop grid, 2-col tablet grid, 1-col mobile grid, card styles with hover lift animation, icon container, title, description, and checkmark bullet list styles.",
+            "dependencies": [
+              1
+            ],
+            "details": "Write `CoreFeatures.module.css` with the following rules: `.section` with `padding: var(--spacing-section) 0` and `background: var(--color-bg-secondary)`. `.title` with `font-size: var(--font-size-3xl)`, `font-weight: 700`, `text-align: center`, `margin-bottom: 3rem`. `.grid` with `display: grid`, `grid-template-columns: repeat(3, 1fr)`, `gap: 2rem`. `.card` with `background: var(--color-card-bg)`, `border-radius: var(--border-radius-xl)`, `padding: 2rem`, `box-shadow: var(--shadow-md)`, `border: 1px solid var(--color-border)`, `transition: transform 0.2s, box-shadow 0.2s`. `.card:hover` with `transform: translateY(-4px)` and `box-shadow: var(--shadow-lg)`. `.icon` as 48×48px flex container with `background: var(--color-primary)`, `border-radius: var(--border-radius-md)`, `margin-bottom: 1.5rem`, `color: white`. `.cardTitle`, `.cardDesc`, `.bullets` with specified typography. Add `@media (max-width: 768px)` for 1-col and `@media (min-width: 769px) and (max-width: 1024px)` for 2-col grid overrides.",
+            "status": "pending",
+            "testStrategy": "Visual regression test at 375px (1-col), 768px (2-col), and 1280px (3-col) viewports using browser DevTools or a tool like Chromatic. Verify hover state applies translateY(-4px) transform. Confirm CSS custom properties resolve correctly against the global theme."
+          },
+          {
+            "id": 3,
+            "title": "Create inline SVG icons for each feature card",
+            "description": "Design and implement three inline SVG icons: a GPS/location pin icon for One-Tap Recording, a pencil/edit icon for Advanced Route Editing, and a chart/graph icon for Comprehensive Analytics. Each SVG should be sized to fit the 48×48px icon container.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create an `icons.tsx` file (or define icons inline in the component) exporting three React SVG components: `RecordingIcon`, `EditingIcon`, and `AnalyticsIcon`. Each SVG should use `width='24' height='24' viewBox='0 0 24 24'` with `fill='currentColor'` so the white `color` from the `.icon` container applies via CSS inheritance. RecordingIcon: SVG path for a map pin / GPS location marker (e.g., a teardrop shape with a circle). EditingIcon: SVG path for a pencil with a writing tip. AnalyticsIcon: SVG path for a bar chart with 3 ascending bars. Map icon index to feature array index (0→Recording, 1→Editing, 2→Analytics) using a lookup array `const ICONS = [RecordingIcon, EditingIcon, AnalyticsIcon]` and render `<Icon className={styles.svgIcon} />` inside the `.icon` div.",
+            "status": "pending",
+            "testStrategy": "Visually confirm each icon renders clearly at 24×24px inside the 48×48px colored container. Test that `fill='currentColor'` makes icons white inside the primary-colored container. Ensure icons are purely decorative (add `aria-hidden='true'`) and do not break screen reader accessibility of card content."
+          },
+          {
+            "id": 4,
+            "title": "Build the card grid JSX with semantic markup and staggered scroll animation",
+            "description": "Assemble the full CoreFeatures JSX: section with id='features', container div, h2 title, CSS grid div mapping t.features to article cards, each with icon, h3 title, p description, and ul bullet list. Add staggered CSS animation-delay via inline style for scroll entrance effect.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "Complete the CoreFeatures return JSX. The outer element is `<section id='features' className={styles.section}>`. Inside, a `<div className='container'>` wraps an `<h2 className={styles.title}>{t.sectionTitle}</h2>` and a `<div className={styles.grid}>`. Map `t.features` with index `i` to `<article key={i} className={styles.card} style={{ animationDelay: `${i * 0.15}s` }}>`. Inside each article: `<div className={styles.icon} aria-hidden='true'>{ICONS[i]}</div>`, `<h3 className={styles.cardTitle}>{feature.title}</h3>`, `<p className={styles.cardDesc}>{feature.description}</p>`, `<ul className={styles.bullets}>{feature.bullets.map((b, j) => <li key={j}>{b}</li>)}</ul>`. Add `@keyframes fadeInUp` to the CSS module: `from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); }`. Apply `.card { animation: fadeInUp 0.6s ease both; }` in the CSS. The `animation-delay` inline style creates the stagger. Optionally use `animation-timeline: view()` as a progressive enhancement for browsers that support it.",
+            "status": "pending",
+            "testStrategy": "Verify all 3 cards render with correct titles, descriptions, and bullet lists in both EN and JA. Confirm `animation-delay` values are 0s, 0.15s, 0.30s respectively via DOM inspection. Check that each article element contains exactly one h3. Test that the section has `id='features'` for anchor navigation."
+          },
+          {
+            "id": 5,
+            "title": "Integrate CoreFeatures into page and validate accessibility and cross-browser rendering",
+            "description": "Import and render the CoreFeatures component in the main page layout. Run accessibility audit, verify semantic heading hierarchy, test keyboard navigation, validate responsive behavior across breakpoints, and confirm language switching updates all card content.",
+            "dependencies": [
+              4
+            ],
+            "details": "Import `CoreFeatures` from `@/_components/CoreFeatures` in `app/page.tsx` (or the appropriate layout file) and place it after the Hero section and before FeatureShowcase. Ensure the heading hierarchy is correct: page h1 in Hero, h2 in CoreFeatures section title, h3 in each card title. Run axe or Lighthouse accessibility audit to catch any issues. Add `lang` attribute awareness to ensure translated content is correctly associated. Verify no layout shift (CLS) occurs due to animations by checking that `animation-fill-mode: both` prevents flash. Test in Chrome, Firefox, and Safari. Confirm that on mobile (375px) cards stack vertically and are fully readable. Test language toggle: switching between EN and JA should re-render all 3 cards with updated content without page reload.",
+            "status": "pending",
+            "testStrategy": "E2E test with Playwright or Cypress: navigate to `/#features`, assert 3 article elements exist, assert first card h3 text matches EN translation, toggle language to JA, assert first card h3 text matches JA translation. Run Lighthouse accessibility score ≥90. Test viewport widths 375px, 768px, 1024px, 1280px with visual snapshots. Verify tab order moves through cards sequentially."
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Feature Showcase Section Component (Alternating Layout)",
+        "description": "Implement the Feature Showcase section with 6 features in alternating image-left/image-right layout, each showing title, description, and placeholder screenshot.",
+        "status": "pending",
+        "dependencies": [
+          2,
+          3,
+          4,
+          6
+        ],
+        "priority": "medium",
+        "details": "**`app/_components/FeatureShowcase/FeatureShowcase.tsx`** (`'use client'`):\n\n```typescript\n'use client';\nexport default function FeatureShowcase() {\n  const { lang } = useLanguage();\n  const t = getTranslations(lang).featureShowcase;\n  return (\n    <section className={styles.section}>\n      <div className=\"container\">\n        <h2 className={styles.title}>{t.sectionTitle}</h2>\n        {t.features.map((feature, i) => (\n          <div key={i} className={`${styles.item} ${i % 2 === 0 ? styles.imageLeft : styles.imageRight}`}>\n            <div className={styles.imageWrapper}>\n              <Image\n                src={`/images/feature-${i + 1}-placeholder.svg`}\n                alt={feature.title}\n                width={390} height={844}\n                className={styles.image}\n              />\n            </div>\n            <div className={styles.textContent}>\n              <span className={styles.featureNumber}>0{i + 1}</span>\n              <h3 className={styles.featureTitle}>{feature.title}</h3>\n              <p className={styles.featureDesc}>{feature.description}</p>\n            </div>\n          </div>\n        ))}\n      </div>\n    </section>\n  );\n}\n```\n\n**`FeatureShowcase.module.css`:**\n```css\n.section { padding: var(--spacing-section) 0; }\n.title { font-size: var(--font-size-3xl); font-weight: 700; text-align: center; margin-bottom: 4rem; }\n.item { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; margin-bottom: 6rem; }\n.imageLeft { } /* default - image col is first */\n.imageRight .imageWrapper { order: 2; }\n.imageRight .textContent { order: 1; }\n.imageWrapper { display: flex; justify-content: center; }\n.image { max-width: 240px; height: auto; border-radius: var(--border-radius-xl); box-shadow: var(--shadow-lg); }\n.featureNumber { font-size: var(--font-size-sm); color: var(--color-primary); font-weight: 700; letter-spacing: 0.1em; }\n.featureTitle { font-size: var(--font-size-2xl); font-weight: 700; margin: 0.5rem 0 1rem; }\n.featureDesc { font-size: var(--font-size-base); color: var(--color-text-secondary); line-height: 1.7; }\n@media (max-width: 768px) { \n  .item { grid-template-columns: 1fr; gap: 2rem; }\n  .imageRight .imageWrapper { order: 1; }\n  .imageRight .textContent { order: 2; }\n}\n```\n\n**Scroll animations:** Use CSS `@keyframes fadeInUp` with `animation-play-state: paused` default, triggered by an IntersectionObserver in a minimal client component, OR use pure CSS `@media (prefers-reduced-motion: no-preference) { .item { animation: fadeInUp 0.7s ease both; } }` with `animation-timeline: view()` for modern browsers.",
+        "testStrategy": "Test: all 6 features render correctly. Even/odd alternation correct (0,2,4 imageLeft, 1,3,5 imageRight). Images have correct src paths. Language switch updates text. At mobile, all items display single column. Test that images load (404 check). Verify heading hierarchy.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create FeatureShowcase directory structure and TypeScript component scaffold",
+            "description": "Set up the `app/_components/FeatureShowcase/` directory with `FeatureShowcase.tsx` and `FeatureShowcase.module.css` files. Wire up the `useLanguage` hook and `getTranslations` utility to pull `featureShowcase` translation data, and verify TypeScript types align with the `ShowcaseFeature` interface from `app/_types/index.ts`.",
+            "dependencies": [],
+            "details": "1. Create `app/_components/FeatureShowcase/FeatureShowcase.tsx` with `'use client'` directive.\n2. Import `useLanguage` from the language context (Task 6 dependency) and `getTranslations` from `app/_lib/translations.ts` (Task 3 dependency).\n3. Import `styles` from `./FeatureShowcase.module.css`.\n4. Import `Image` from `next/image`.\n5. Implement the basic component shell: call `useLanguage()` to get `lang`, call `getTranslations(lang).featureShowcase` to get translations.\n6. Render a `<section>` wrapping a `<div className='container'>` with an `<h2>` for the section title.\n7. Ensure the component exports as default and TypeScript compilation passes with no errors — `t.features` should be typed as `ShowcaseFeature[]`.\n8. Create `index.ts` barrel export: `export { default } from './FeatureShowcase';`",
+            "status": "pending",
+            "testStrategy": "TypeScript compilation must succeed with `pnpm build` or `tsc --noEmit`. Confirm the component renders without runtime errors in `pnpm dev`. Verify both `ja` and `en` section titles appear when language is toggled."
+          },
+          {
+            "id": 2,
+            "title": "Implement alternating image-left/image-right CSS grid layout with mobile reorder fix",
+            "description": "Build the full `FeatureShowcase.module.css` with the two-column CSS grid, `.imageLeft` / `.imageRight` order-based alternation, and the critical mobile media query that resets `order` for `.imageRight` items so images always appear above text in a single-column stack on small screens.",
+            "dependencies": [
+              1
+            ],
+            "details": "1. Write all CSS classes listed in the spec: `.section`, `.title`, `.item`, `.imageLeft`, `.imageRight`, `.imageWrapper`, `.image`, `.featureNumber`, `.featureTitle`, `.featureDesc`.\n2. `.item` uses `display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; margin-bottom: 6rem;`.\n3. `.imageRight .imageWrapper { order: 2; }` and `.imageRight .textContent { order: 1; }` produce image-right layout for odd-indexed items.\n4. At `@media (max-width: 768px)` override: `grid-template-columns: 1fr; gap: 2rem;` AND reset `.imageRight .imageWrapper { order: 1; }` and `.imageRight .textContent { order: 2; }` so image is always on top in mobile.\n5. Apply design tokens (`--spacing-section`, `--border-radius-xl`, `--shadow-lg`, `--color-primary`, `--color-text-secondary`, `--font-size-*`) from global CSS (Task 2/5 dependency).\n6. Map `i % 2 === 0 ? styles.imageLeft : styles.imageRight` in the component JSX to apply correct class per item.",
+            "status": "pending",
+            "testStrategy": "Visual test at 375px, 768px, 1280px: at 1280px items 0,2,4 must show image on left, items 1,3,5 image on right. At 375px all 6 items must show image above text regardless of index. Use browser DevTools to confirm `order` computed values. Write Vitest + Testing Library snapshot test checking className contains `imageLeft` for even indices and `imageRight` for odd."
+          },
+          {
+            "id": 3,
+            "title": "Render 6 feature items with Next.js Image placeholders, feature number badge, title, and description",
+            "description": "Implement the `.map()` loop rendering all 6 feature items. Each item includes a feature number badge (`01`–`06`), `<h3>` title, description paragraph, and a `next/image` Image component pointing to `/images/feature-{i+1}-placeholder.svg` with correct dimensions. Add the 6 SVG placeholder image files.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "1. In `FeatureShowcase.tsx`, map over `t.features` (array of 6 `ShowcaseFeature` objects).\n2. Each item `<div>` receives `key={i}` and the alternating className.\n3. Inside `.imageWrapper`: `<Image src={\\`/images/feature-${i + 1}-placeholder.svg\\`} alt={feature.title} width={390} height={844} className={styles.image} />`.\n4. Inside `.textContent`: `<span className={styles.featureNumber}>0{i + 1}</span>`, `<h3 className={styles.featureTitle}>{feature.title}</h3>`, `<p className={styles.featureDesc}>{feature.description}</p>`.\n5. Create 6 placeholder SVG files under `public/images/`: `feature-1-placeholder.svg` through `feature-6-placeholder.svg`. Each SVG should be a simple 390×844 rect with a fill and centered text label (e.g., 'Feature 1 Screenshot') to prevent 404 errors.\n6. Confirm `next.config.ts` does NOT restrict local image domains (SVGs from `/public` are always allowed).",
+            "status": "pending",
+            "testStrategy": "Run `pnpm dev` and navigate to the section — verify no 404s in the Network tab for all 6 SVG images. Write Testing Library test: render component with mocked translations returning 6 features, assert 6 `<h3>` elements, 6 badge spans with text `01`–`06`, and 6 `<img>` elements with correct `src` paths. Test language switch produces different title text."
+          },
+          {
+            "id": 4,
+            "title": "Add scroll entrance animation via CSS animation-timeline or IntersectionObserver fallback",
+            "description": "Implement scroll-triggered fade-in-up entrance animations for each feature item. Use the modern `animation-timeline: view()` CSS approach as the primary implementation within a `@supports` block, with an IntersectionObserver-based JS fallback for browsers that lack support. Respect `prefers-reduced-motion`.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "1. Define `@keyframes fadeInUp` in `FeatureShowcase.module.css`: `from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); }`.\n2. Add modern approach inside a media query: `@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .item { animation: fadeInUp 0.7s ease both; animation-timeline: view(); animation-range: entry 0% entry 30%; } } }`.\n3. For the IntersectionObserver fallback (browsers without `animation-timeline`): In `FeatureShowcase.tsx`, use `useRef` to collect item refs and `useEffect` to create an `IntersectionObserver` that adds a `.visible` CSS class when `isIntersecting`. Default `.item` has `opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease;`. `.item.visible` sets `opacity: 1; transform: none;`. Gate this with `if (!CSS.supports('animation-timeline', 'view'))` check before creating the observer.\n4. Add `@media (prefers-reduced-motion: reduce) { .item { animation: none; opacity: 1; transform: none; transition: none; } }` to disable all motion for accessibility.",
+            "status": "pending",
+            "testStrategy": "Test in Chrome (supports animation-timeline) and Firefox/Safari (fallback path). In both, scroll into the section and confirm items animate in. Enable 'Prefers reduced motion' in OS/browser settings and confirm items appear immediately without animation. Write a Vitest test that mocks `IntersectionObserver`, renders the component, fires `isIntersecting: true` for each observed element, and asserts the `visible` class is added."
+          },
+          {
+            "id": 5,
+            "title": "Integration testing, accessibility audit, and language-switching verification",
+            "description": "Write comprehensive tests covering correct rendering of all 6 features in both languages, verify heading hierarchy (h2 > h3), confirm even/odd alternation logic, validate image src attributes, test responsive layout classes, and run an accessibility check for screen reader compatibility.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "details": "1. Write Vitest + Testing Library tests in `app/_components/FeatureShowcase/FeatureShowcase.test.tsx`:\n   a. Render with `lang='ja'` and `lang='en'`, assert section title text differs and all 6 feature titles render.\n   b. Assert exactly 1 `<h2>` and 6 `<h3>` elements for proper heading hierarchy.\n   c. Assert items at index 0, 2, 4 have className containing `imageLeft`; items at index 1, 3, 5 have className containing `imageRight`.\n   d. Assert 6 `<img>` elements with `src` matching `/images/feature-1-placeholder.svg` through `feature-6-placeholder.svg`.\n   e. Assert feature number badges render `01`, `02`, ..., `06`.\n2. Run `pnpm test` and confirm all assertions pass.\n3. Run Lighthouse or axe-core accessibility audit: confirm no missing `alt` texts, no heading order violations, sufficient color contrast for `.featureNumber` (primary color on background).\n4. Manually test responsive reflow at 375px to confirm single-column order (image above text for all items including imageRight).\n5. Confirm `pnpm build` produces no TypeScript or Next.js build errors for this component.",
+            "status": "pending",
+            "testStrategy": "All Vitest tests must pass (`pnpm test`). `pnpm build` must succeed with zero errors or warnings related to FeatureShowcase. Lighthouse accessibility score for the page must remain 90+. axe-core must report zero critical or serious violations in the FeatureShowcase section."
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "title": "Screenshots Carousel Component",
+        "description": "Implement the Screenshots section with a horizontal scrolling carousel using CSS scroll-snap, supporting manual scroll with no autoplay.",
+        "status": "pending",
+        "dependencies": [
+          2,
+          3,
+          4,
+          6
+        ],
+        "priority": "medium",
+        "details": "**`app/_components/Screenshots/Screenshots.tsx`** (`'use client'` for optional scroll controls):\n\n```typescript\n'use client';\nexport default function Screenshots() {\n  const { lang } = useLanguage();\n  const t = getTranslations(lang).screenshots;\n  const screenshots = Array.from({ length: 6 }, (_, i) => i + 1);\n  \n  return (\n    <section className={styles.section}>\n      <div className=\"container\">\n        <h2 className={styles.title}>{t.sectionTitle}</h2>\n      </div>\n      <div className={styles.carouselWrapper}>\n        <div className={styles.carousel} role=\"region\" aria-label=\"App screenshots\">\n          {screenshots.map((n) => (\n            <div key={n} className={styles.slide}>\n              <Image\n                src={`/images/screenshot-${n}-placeholder.svg`}\n                alt={`Drive.log screenshot ${n}`}\n                width={390}\n                height={844}\n                className={styles.screenshot}\n              />\n            </div>\n          ))}\n        </div>\n      </div>\n    </section>\n  );\n}\n```\n\n**`Screenshots.module.css`:**\n```css\n.section { padding: var(--spacing-section) 0; background: var(--color-bg-secondary); overflow: hidden; }\n.title { font-size: var(--font-size-3xl); font-weight: 700; text-align: center; margin-bottom: 3rem; }\n.carouselWrapper { overflow: hidden; padding: 1rem 0 2rem; }\n.carousel {\n  display: flex;\n  gap: 1.5rem;\n  overflow-x: auto;\n  scroll-snap-type: x mandatory;\n  scroll-padding: 0 calc((100vw - 300px) / 2);\n  padding: 0 calc((100vw - 300px) / 2) 1rem;\n  -webkit-overflow-scrolling: touch;\n  scrollbar-width: thin;\n  scrollbar-color: var(--color-border) transparent;\n}\n.carousel::-webkit-scrollbar { height: 4px; }\n.carousel::-webkit-scrollbar-track { background: transparent; }\n.carousel::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }\n.slide {\n  flex: 0 0 240px;\n  scroll-snap-align: center;\n}\n.screenshot {\n  width: 100%;\n  height: auto;\n  border-radius: var(--border-radius-xl);\n  box-shadow: var(--shadow-lg);\n  transition: transform 0.2s;\n}\n.screenshot:hover { transform: scale(1.02); }\n@media (max-width: 768px) { .slide { flex: 0 0 200px; } }\n```\n\n**Accessibility:** `role=\"region\"`, `aria-label`, each image has descriptive `alt`. Consider adding keyboard scroll buttons (prev/next) as an enhancement.",
+        "testStrategy": "Test: 6 slides render with correct image sources. Carousel is scrollable horizontally. Scroll snap works in browser. No autoplay occurs. Images have alt text. Test on mobile viewport (touch scroll). Test keyboard accessibility. Verify no JS animation libraries are used.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create Screenshots component file structure and basic TSX scaffold",
+            "description": "Set up the Screenshots directory, create Screenshots.tsx with 'use client' directive, import hooks for language context, generate the 6-screenshot array, and render the basic section/container/h2 structure with translations.",
+            "dependencies": [],
+            "details": "Create `app/_components/Screenshots/Screenshots.tsx` with `'use client'` at top. Import `useLanguage` from `@/_lib/languageContext`, `getTranslations` from `@/_lib/translations`, `Image` from `next/image`, and `styles` from `./Screenshots.module.css`. Initialize `const screenshots = Array.from({ length: 6 }, (_, i) => i + 1)`. Return a `<section className={styles.section}>` containing a `.container` div with `<h2 className={styles.title}>{t.sectionTitle}</h2>`, and an empty `carouselWrapper` div as placeholder. Create `app/_components/Screenshots/index.ts` barrel export.",
+            "status": "pending",
+            "testStrategy": "Verify the component renders without errors, the section element is present in the DOM, the h2 shows the correct translated title in both JA and EN, and the component exports correctly from the index barrel."
+          },
+          {
+            "id": 2,
+            "title": "Implement CSS scroll-snap carousel layout with custom scrollbar and peek effect",
+            "description": "Create Screenshots.module.css with all carousel styles: section padding, carousel wrapper overflow hidden, flex carousel with scroll-snap-type x mandatory, centered padding peek calculation, custom webkit/firefox scrollbar styles, slide sizing, screenshot image styles with hover transform, and responsive breakpoints.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create `app/_components/Screenshots/Screenshots.module.css`. Implement `.section` with `padding: var(--spacing-section) 0`, `background: var(--color-bg-secondary)`, `overflow: hidden`. Implement `.carouselWrapper` with `overflow: hidden; padding: 1rem 0 2rem`. Implement `.carousel` with `display: flex; gap: 1.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 calc((100vw - 300px) / 2); padding: 0 calc((100vw - 300px) / 2) 1rem; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--color-border) transparent`. Add webkit scrollbar pseudo-elements (height 4px, transparent track, border-radius thumb). Implement `.slide` with `flex: 0 0 240px; scroll-snap-align: center`. Implement `.screenshot` with `width: 100%; height: auto; border-radius: var(--border-radius-xl); box-shadow: var(--shadow-lg); transition: transform 0.2s`. Add hover scale(1.02). Add `@media (max-width: 768px)` with `.slide { flex: 0 0 200px }`.",
+            "status": "pending",
+            "testStrategy": "Visually verify carousel is horizontally scrollable, scroll-snap centers each slide, peek effect shows adjacent slides, custom scrollbar appears (4px height), hover on screenshots shows scale transform, and mobile viewport reduces slide width to 200px."
+          },
+          {
+            "id": 3,
+            "title": "Render 6 Next.js Image slides inside the carousel with proper ARIA accessibility",
+            "description": "Complete the carousel JSX by adding the carouselWrapper div with the scroll carousel region, mapping over the screenshots array to render Next.js Image components with correct src paths, dimensions, alt text, and ARIA attributes for accessibility.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Inside Screenshots.tsx, add `<div className={styles.carouselWrapper}>` containing `<div className={styles.carousel} role='region' aria-label='App screenshots'>`. Map `screenshots` array: for each `n`, render `<div key={n} className={styles.slide}>` containing `<Image src={\\`/images/screenshot-${n}-placeholder.svg\\`} alt={\\`Drive.log screenshot ${n}\\`} width={390} height={844} className={styles.screenshot} />`. Ensure images reference the correct placeholder SVG paths. Verify each image has a unique, descriptive alt text. Confirm the carousel wrapper has `role='region'` and `aria-label` for screen reader region announcement.",
+            "status": "pending",
+            "testStrategy": "Test that exactly 6 Image components render with correct src attributes (`/images/screenshot-1-placeholder.svg` through `screenshot-6-placeholder.svg`), each has a non-empty descriptive alt text, the carousel div has role='region' and aria-label='App screenshots', and all images have width=390 height=844."
+          },
+          {
+            "id": 4,
+            "title": "Add keyboard-accessible prev/next scroll control buttons",
+            "description": "Implement optional prev/next navigation buttons using useRef on the carousel element and programmatic scrollBy calls. Buttons should be keyboard focusable, visually styled, have proper ARIA labels, and use smooth scrolling to advance by one slide width.",
+            "dependencies": [
+              3
+            ],
+            "details": "In Screenshots.tsx, add `useRef<HTMLDivElement>(null)` for the carousel element. Add `scrollPrev` and `scrollNext` handlers that call `carouselRef.current?.scrollBy({ left: -(240 + 24), behavior: 'smooth' })` and `scrollBy({ left: 240 + 24, behavior: 'smooth' })` respectively (slide width 240px + gap 24px; on mobile adjust to 200px using window.innerWidth check or CSS variable). Render two `<button>` elements outside the carousel: `aria-label='Previous screenshot'` and `aria-label='Next screenshot'` with `onClick` handlers. Add corresponding CSS classes `.navButton` for positioning (absolute or flex row, styled visually as circles with chevron icons or text arrows). Ensure buttons are focusable, show focus ring, and do not interfere with native touch scroll.",
+            "status": "pending",
+            "testStrategy": "Test that clicking next button scrolls carousel forward by slide width, clicking prev scrolls backward, buttons are reachable by Tab key, each button has correct aria-label, and native touch scroll still works independently. Verify no JS animation libraries are imported."
+          },
+          {
+            "id": 5,
+            "title": "Integration, export, and cross-browser/mobile validation of Screenshots section",
+            "description": "Integrate the Screenshots component into the main page layout, verify the barrel export, run cross-browser checks for scroll-snap behavior in Chrome/Safari/Firefox, validate touch scrolling on mobile viewport, confirm no autoplay occurs, and ensure no JS animation libraries are used.",
+            "dependencies": [
+              4
+            ],
+            "details": "Import and add `<Screenshots />` to `app/page.tsx` (or the appropriate page layout file) in the correct section order after Features. Verify `app/_components/Screenshots/index.ts` exports the default component. Run the dev server and manually test: (1) horizontal scroll works in Chrome, Safari, Firefox; (2) scroll-snap centers slides on snap; (3) peek effect shows partial adjacent slides; (4) no automatic sliding/autoplay happens on page load or idle; (5) touch drag scroll works on mobile emulation; (6) prev/next buttons advance by one slide; (7) keyboard Tab+Enter navigates buttons; (8) no imports of Swiper, Embla, or other carousel libraries in the component files. Run `npm run build` to confirm no TypeScript or Next.js Image errors.",
+            "status": "pending",
+            "testStrategy": "Run full test suite: verify component renders in page, 6 slides with correct image sources exist, carousel has no autoplay side effects (no setInterval/setTimeout for animation), images have alt text, mobile viewport (375px) shows 200px slides, `npm run build` succeeds without errors, and Lighthouse accessibility score shows no carousel-related violations."
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "title": "Pricing Section Component (2-Column Comparison)",
+        "description": "Implement the Pricing section with a 2-column Free vs Premium comparison layout, showing features, prices, and CTA buttons.",
+        "status": "pending",
+        "dependencies": [
+          2,
+          3,
+          6
+        ],
+        "priority": "medium",
+        "details": "**`app/_components/Pricing/Pricing.tsx`** (`'use client'`):\n\n```typescript\n'use client';\nexport default function Pricing() {\n  const { lang } = useLanguage();\n  const t = getTranslations(lang).pricing;\n  return (\n    <section id=\"pricing\" className={styles.section}>\n      <div className=\"container\">\n        <h2 className={styles.title}>{t.sectionTitle}</h2>\n        <div className={styles.grid}>\n          {t.plans.map((plan, i) => (\n            <article key={i} className={`${styles.card} ${plan.highlighted ? styles.highlighted : ''}`}>\n              {plan.highlighted && <div className={styles.badge}>Popular</div>}\n              <h3 className={styles.planName}>{plan.name}</h3>\n              <div className={styles.price}>\n                <span className={styles.amount}>{plan.price}</span>\n                {plan.period && <span className={styles.period}>/{plan.period}</span>}\n              </div>\n              {plan.trial && <p className={styles.trial}>{plan.trial}</p>}\n              <ul className={styles.features}>\n                {plan.features.map((f, j) => (\n                  <li key={j} className={styles.feature}>\n                    <span className={styles.check} aria-hidden=\"true\">✓</span>\n                    {f}\n                  </li>\n                ))}\n              </ul>\n              <a\n                href=\"https://apps.apple.com/us/app/drive-log/id6748684990\"\n                className={`${styles.cta} ${plan.highlighted ? styles.ctaPrimary : styles.ctaSecondary}`}\n                target=\"_blank\" rel=\"noopener noreferrer\"\n              >\n                {plan.cta}\n              </a>\n            </article>\n          ))}\n        </div>\n      </div>\n    </section>\n  );\n}\n```\n\n**`Pricing.module.css`:**\n```css\n.section { padding: var(--spacing-section) 0; }\n.title { font-size: var(--font-size-3xl); font-weight: 700; text-align: center; margin-bottom: 3rem; }\n.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; max-width: 800px; margin: 0 auto; }\n.card { background: var(--color-card-bg); border: 1px solid var(--color-border); border-radius: var(--border-radius-xl); padding: 2rem; position: relative; }\n.highlighted { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary); }\n.badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--color-primary); color: white; padding: 0.25rem 1rem; border-radius: 9999px; font-size: var(--font-size-sm); font-weight: 600; }\n.planName { font-size: var(--font-size-2xl); font-weight: 700; margin-bottom: 1rem; }\n.price { font-size: var(--font-size-3xl); font-weight: 800; color: var(--color-primary); margin-bottom: 0.5rem; }\n.period { font-size: var(--font-size-lg); color: var(--color-text-secondary); }\n.features { list-style: none; margin: 1.5rem 0; }\n.feature { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.375rem 0; font-size: var(--font-size-sm); color: var(--color-text-secondary); }\n.check { color: var(--color-primary); font-weight: 700; flex-shrink: 0; }\n.ctaPrimary { display: block; text-align: center; background: var(--color-primary); color: white; padding: 0.875rem; border-radius: var(--border-radius-md); font-weight: 600; margin-top: 1.5rem; transition: background 0.2s; }\n.ctaSecondary { display: block; text-align: center; border: 2px solid var(--color-border); padding: 0.875rem; border-radius: var(--border-radius-md); font-weight: 600; margin-top: 1.5rem; transition: border-color 0.2s; }\n@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }\n```\n\nTranslations should include JA (¥200/月) and EN ($1.99/month) pricing.",
+        "testStrategy": "Test: both plans render with correct names and prices. JA shows ¥200, EN shows $1.99. Highlighted plan has visual distinction. All feature lists render. CTA buttons link to App Store. Language switching updates all text. Test responsive at mobile viewport. Verify heading hierarchy.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Add Pricing translations for EN and JA locales",
+            "description": "Define the pricing translation data structure for both English and Japanese locales, including plan names, prices (¥200/月 for JA, $1.99/month for EN), periods, trial text, feature lists, and CTA button labels.",
+            "dependencies": [],
+            "details": "In the translations file (e.g., `app/_lib/translations.ts`), add a `pricing` key with `sectionTitle` and a `plans` array. Each plan object should include: `name` (string), `price` (string), `period` (string | null), `trial` (string | null), `features` (string[]), `cta` (string), and `highlighted` (boolean). EN plan 1: Free ($0, null period, basic features, highlighted: false). EN plan 2: Premium ($1.99, 'month', trial text, premium features, highlighted: true). JA mirrors with ¥200/月. Ensure the translation type definitions are updated to match this shape.",
+            "status": "pending",
+            "testStrategy": "Verify EN plan 2 price is '$1.99' and period is 'month'. Verify JA plan 2 price is '¥200' and period is '月'. Both locales must have exactly 2 plans. TypeScript compilation should pass with no type errors."
+          },
+          {
+            "id": 2,
+            "title": "Create Pricing.module.css with 2-column grid and card styles",
+            "description": "Implement all CSS module styles for the Pricing section including the 2-column grid layout, card base styles, highlighted card variant, absolute-positioned badge, price display, feature list, primary/secondary CTA buttons, and mobile single-column responsive fallback.",
+            "dependencies": [],
+            "details": "Create `app/_components/Pricing/Pricing.module.css` with the exact CSS provided in the task details. Key styles: `.section` uses `var(--spacing-section)`, `.grid` is `grid-template-columns: repeat(2, 1fr)` with `max-width: 800px`, `.highlighted` adds `border-color: var(--color-primary)` and `box-shadow: 0 0 0 2px var(--color-primary)`, `.badge` is `position: absolute; top: -12px; left: 50%; transform: translateX(-50%)`, `.ctaPrimary` has solid primary background, `.ctaSecondary` has transparent background with border. Add `@media (max-width: 640px)` breakpoint for single-column layout. Rely on global CSS variables for colors, spacing, and typography.",
+            "status": "pending",
+            "testStrategy": "Visual inspection at 1280px shows 2-column layout. At 375px viewport shows single-column. Highlighted card displays colored border ring. Badge is centered above card top edge. CTA buttons visually distinct between primary and secondary variants."
+          },
+          {
+            "id": 3,
+            "title": "Implement Pricing.tsx component with plan card rendering",
+            "description": "Build the main Pricing React component that reads translation data and renders the 2-column plan comparison grid with all card sub-elements: name, price/period, optional trial text, feature list with checkmarks, and App Store CTA link.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Create `app/_components/Pricing/Pricing.tsx` as a `'use client'` component. Import `useLanguage` from `@/_lib/languageContext`, `getTranslations` from `@/_lib/translations`, and the CSS module. In the component body: call `useLanguage()` to get `lang`, call `getTranslations(lang).pricing` to get `t`. Render a `<section id='pricing'>` with a container div, an `<h2>` for section title, and a grid div. Map over `t.plans` rendering `<article>` elements. Each article: conditionally applies `styles.highlighted`, conditionally renders the badge div when `plan.highlighted` is true, renders `<h3>` plan name, price block with amount and optional period span, optional trial paragraph, feature `<ul>` with checkmark spans (aria-hidden), and an `<a>` CTA linking to the App Store URL with `target='_blank' rel='noopener noreferrer'`. Apply `styles.ctaPrimary` or `styles.ctaSecondary` based on `plan.highlighted`.",
+            "status": "pending",
+            "testStrategy": "Render component in EN: verify 2 cards, plan names correct, price '$1.99', period '/month'. Switch to JA: verify '¥200', period '/月'. Highlighted plan card has badge element present. Non-highlighted plan has no badge. Both CTA links point to the App Store URL. Feature list items render with ✓ checkmarks."
+          },
+          {
+            "id": 4,
+            "title": "Create Pricing barrel export and integrate into page layout",
+            "description": "Add the index barrel export for the Pricing component and integrate it into the main landing page so the section appears in the correct position in the page flow.",
+            "dependencies": [
+              3
+            ],
+            "details": "Create `app/_components/Pricing/index.ts` exporting `export { default } from './Pricing'`. In the main page file (e.g., `app/page.tsx` or `app/(landing)/page.tsx`), import the Pricing component and add `<Pricing />` in the correct position within the page layout—typically after the Features/Showcase sections and before the Download CTA section. Ensure no SSR issues by confirming the component is only used within a client boundary or the page handles the `'use client'` directive appropriately.",
+            "status": "pending",
+            "testStrategy": "Page renders without errors. Pricing section appears in correct DOM order relative to other sections. Section has `id='pricing'` for anchor navigation. Component import resolves correctly via barrel export."
+          },
+          {
+            "id": 5,
+            "title": "Accessibility audit and language-switching verification for Pricing section",
+            "description": "Verify ARIA semantics, heading hierarchy, keyboard accessibility, and that language switching correctly updates all pricing text including currency-specific prices and labels.",
+            "dependencies": [
+              3,
+              4
+            ],
+            "details": "Audit the rendered Pricing section for: (1) Correct heading hierarchy—`<h2>` for section title, `<h3>` for each plan name. (2) The badge `aria-hidden` consideration or descriptive text for screen readers. (3) `aria-hidden='true'` on checkmark spans to prevent screen readers from announcing '✓'. (4) CTA links have descriptive text (plan CTA label from translations). (5) Language switching: simulate toggling `lang` between 'en' and 'ja' and confirm price display updates from '$1.99/month' to '¥200/月', section title updates, feature texts update, and CTA button labels update. (6) Verify `.ctaSecondary` hover state changes border color and `.ctaPrimary` hover state darkens background via CSS transitions.",
+            "status": "pending",
+            "testStrategy": "Run axe or similar accessibility tool—zero violations. Screen reader announces plan names, prices, and features without reading '✓' characters. Programmatic language toggle in test environment confirms all text fields update correctly for both EN and JA. Manual keyboard tab navigation reaches both CTA links."
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "title": "Download CTA Section Component",
+        "description": "Implement the Download CTA section as the final conversion point with a prominent App Store button, iOS requirement notice, and free download messaging.",
+        "status": "pending",
+        "dependencies": [
+          2,
+          3,
+          6
+        ],
+        "priority": "medium",
+        "details": "**`app/_components/DownloadCTA/DownloadCTA.tsx`** (`'use client'`):\n\n```typescript\n'use client';\nexport default function DownloadCTA() {\n  const { lang } = useLanguage();\n  const t = getTranslations(lang).downloadCta;\n  return (\n    <section id=\"download\" className={styles.section}>\n      <div className={`container ${styles.content}`}>\n        <h2 className={styles.title}>{t.title}</h2>\n        <p className={styles.free}>{t.free}</p>\n        <a\n          href=\"https://apps.apple.com/us/app/drive-log/id6748684990\"\n          className={styles.appStoreBtn}\n          target=\"_blank\"\n          rel=\"noopener noreferrer\"\n          aria-label={t.btn}\n        >\n          {/* App Store badge SVG */}\n          <span>{t.btn}</span>\n        </a>\n        <p className={styles.requirement}>{t.requirement}</p>\n      </div>\n    </section>\n  );\n}\n```\n\n**`DownloadCTA.module.css`:**\n```css\n.section {\n  padding: var(--spacing-section) 0;\n  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);\n  text-align: center;\n  color: white;\n}\n.content { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }\n.title { font-size: var(--font-size-4xl); font-weight: 800; line-height: 1.2; color: white; }\n.free { font-size: var(--font-size-lg); opacity: 0.9; }\n.appStoreBtn {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.75rem;\n  background: white;\n  color: var(--color-text);\n  padding: 1rem 2.5rem;\n  border-radius: var(--border-radius-lg);\n  font-size: var(--font-size-lg);\n  font-weight: 700;\n  box-shadow: var(--shadow-lg);\n  transition: transform 0.2s, box-shadow 0.2s;\n}\n.appStoreBtn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(0,0,0,0.2); }\n.requirement { font-size: var(--font-size-sm); opacity: 0.75; }\n@media (max-width: 768px) { .title { font-size: var(--font-size-3xl); } }\n```\n\n**Note:** Consider adding an Apple App Store SVG badge (official badge from Apple's branding guidelines) as an inline SVG or img. The section id should be `id=\"download\"` for nav link scroll targeting.",
+        "testStrategy": "Test: title and requirement text render in both languages. App Store link has correct href. Section has correct id='download'. Visual test: gradient background renders. Button hover state works. Test screen reader announcement of the download button label.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create DownloadCTA component file structure and TypeScript scaffold",
+            "description": "Set up the DownloadCTA directory with the component file and CSS module, establishing the basic 'use client' component scaffold with required imports for useLanguage, getTranslations, and styles.",
+            "dependencies": [],
+            "details": "Create `app/_components/DownloadCTA/` directory. Create `DownloadCTA.tsx` with `'use client'` directive at the top. Add imports for `useLanguage` from `@/_lib/languageContext`, `getTranslations` from `@/_lib/translations`, and `styles` from `./DownloadCTA.module.css`. Create an empty `DownloadCTA.module.css` file. Export default function `DownloadCTA` that calls `useLanguage()` to get `lang` and calls `getTranslations(lang).downloadCta` to get `t`. Return a placeholder `<section id='download'>` to confirm the component loads without errors.",
+            "status": "pending",
+            "testStrategy": "Verify the component renders without TypeScript errors, imports resolve correctly, and the section element with id='download' is present in the DOM."
+          },
+          {
+            "id": 2,
+            "title": "Implement the App Store SVG badge and button element",
+            "description": "Add the official Apple App Store SVG badge as an inline SVG inside the anchor element, along with the button text span and correct App Store href, target, rel, and aria-label attributes.",
+            "dependencies": [
+              1
+            ],
+            "details": "Inside the `DownloadCTA` component, add an `<a>` element with `href='https://apps.apple.com/us/app/drive-log/id6748684990'`, `target='_blank'`, `rel='noopener noreferrer'`, `aria-label={t.btn}`, and `className={styles.appStoreBtn}`. Inline the official Apple App Store SVG badge (from Apple's branding guidelines) inside the anchor, followed by a `<span>{t.btn}</span>`. The SVG should use `aria-hidden='true'` since the anchor already has an aria-label. Ensure the SVG dimensions are appropriate (approximately 120x40px viewBox).",
+            "status": "pending",
+            "testStrategy": "Verify the App Store link renders with the correct href, target='_blank', rel='noopener noreferrer', and aria-label from translations. Confirm SVG badge renders visually and has aria-hidden='true'. Test that the link is keyboard-focusable."
+          },
+          {
+            "id": 3,
+            "title": "Build the full JSX layout with title, free text, and requirement caption",
+            "description": "Complete the JSX structure of the DownloadCTA component with the section wrapper, container div, h2 title, free download paragraph, App Store button (from subtask 2), and iOS requirement caption paragraph.",
+            "dependencies": [
+              2
+            ],
+            "details": "Structure the return JSX as: `<section id='download' className={styles.section}>` containing `<div className={`container ${styles.content}`}>` which contains: (1) `<h2 className={styles.title}>{t.title}</h2>`, (2) `<p className={styles.free}>{t.free}</p>`, (3) the App Store `<a>` button from subtask 2, (4) `<p className={styles.requirement}>{t.requirement}</p>`. Ensure the translation keys `t.title`, `t.free`, `t.btn`, and `t.requirement` are correctly referenced. Verify that the `downloadCta` translation namespace exists in both English and Japanese translation files.",
+            "status": "pending",
+            "testStrategy": "Render component in both English and Japanese and verify all four text elements display correctly. Confirm section id='download' is present for nav scroll targeting. Test that language switching updates all translated strings."
+          },
+          {
+            "id": 4,
+            "title": "Implement DownloadCTA.module.css with gradient background and responsive styles",
+            "description": "Write the complete CSS module with the full-width gradient section background, centered flex content column, styled App Store button with hover lift animation, and responsive font size adjustments for mobile.",
+            "dependencies": [
+              1
+            ],
+            "details": "Implement all CSS classes as specified: `.section` with `padding: var(--spacing-section) 0`, `background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)`, `text-align: center`, `color: white`. `.content` with `display: flex`, `flex-direction: column`, `align-items: center`, `gap: 1.5rem`. `.title` with `font-size: var(--font-size-4xl)`, `font-weight: 800`, `line-height: 1.2`, `color: white`. `.free` with `font-size: var(--font-size-lg)`, `opacity: 0.9`. `.appStoreBtn` with `display: inline-flex`, `align-items: center`, `gap: 0.75rem`, `background: white`, `color: var(--color-text)`, `padding: 1rem 2.5rem`, `border-radius: var(--border-radius-lg)`, `font-size: var(--font-size-lg)`, `font-weight: 700`, `box-shadow: var(--shadow-lg)`, `transition: transform 0.2s, box-shadow 0.2s`. `.appStoreBtn:hover` with `transform: translateY(-2px)`, `box-shadow: 0 12px 24px rgba(0,0,0,0.2)`. `.requirement` with `font-size: var(--font-size-sm)`, `opacity: 0.75`. Add `@media (max-width: 768px)` with `.title { font-size: var(--font-size-3xl); }`.",
+            "status": "pending",
+            "testStrategy": "Visual test: confirm gradient background renders from primary to primary-dark. Verify button hover produces translateY(-2px) lift and increased shadow. Test at 375px mobile viewport that title uses var(--font-size-3xl). Check all CSS custom properties resolve without fallback warnings."
+          },
+          {
+            "id": 5,
+            "title": "Integration, accessibility audit, and export registration",
+            "description": "Export the DownloadCTA component from the components index, integrate it into the main page layout, and perform accessibility and functional checks including screen reader announcement testing.",
+            "dependencies": [
+              3,
+              4
+            ],
+            "details": "Add `export { default as DownloadCTA } from './DownloadCTA/DownloadCTA'` to `app/_components/index.ts` (or equivalent barrel file). Import and render `<DownloadCTA />` in `app/page.tsx` after the Pricing section, ensuring it appears as the final section before the footer. Verify `id='download'` matches the nav link's `href='#download'` scroll target from the Header component (Task 6). Run accessibility checks: confirm the h2 heading is not skipped in hierarchy, the App Store button aria-label is meaningful, and the white-on-gradient text meets WCAG AA contrast ratio (4.5:1 minimum). Test keyboard navigation through the button. Verify `rel='noopener noreferrer'` is present on the external link.",
+            "status": "pending",
+            "testStrategy": "Integration test: section appears in page DOM after Pricing section. Nav scroll link '#download' scrolls to section. Screen reader test: button aria-label announces correctly in both languages. Contrast ratio check: white text on gradient background passes WCAG AA. Keyboard test: Tab reaches App Store button and Enter activates it. Verify no console errors in production build."
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "title": "Footer Component",
+        "description": "Implement the Footer component with copyright notice, navigation links to Privacy Policy, Terms of Service, and Support.",
+        "status": "pending",
+        "dependencies": [
+          2,
+          3,
+          6
+        ],
+        "priority": "medium",
+        "details": "**`app/_components/Footer/Footer.tsx`** (`'use client'`):\n\n```typescript\n'use client';\nexport default function Footer() {\n  const { lang } = useLanguage();\n  const t = getTranslations(lang).footer;\n  return (\n    <footer className={styles.footer} role=\"contentinfo\">\n      <div className={`container ${styles.content}`}>\n        <div className={styles.logo}>\n          <Image src=\"/images/app-icon-placeholder.svg\" width={24} height={24} alt=\"Drive.log\" />\n          <span>Drive.log</span>\n        </div>\n        <nav className={styles.links} aria-label=\"Footer navigation\">\n          <a href=\"/privacy\" className={styles.link}>{t.privacy}</a>\n          <a href=\"/terms\" className={styles.link}>{t.terms}</a>\n          <a href=\"mailto:support@drivelog.app\" className={styles.link}>{t.support}</a>\n        </nav>\n        <p className={styles.copyright}>{t.copyright}</p>\n      </div>\n    </footer>\n  );\n}\n```\n\n**`Footer.module.css`:**\n```css\n.footer { border-top: 1px solid var(--color-border); padding: 3rem 0; background: var(--color-bg); }\n.content { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; text-align: center; }\n.logo { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: var(--font-size-lg); color: var(--color-text); }\n.links { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; }\n.link { color: var(--color-text-secondary); font-size: var(--font-size-sm); transition: color 0.2s; }\n.link:hover { color: var(--color-primary); }\n.copyright { font-size: var(--font-size-sm); color: var(--color-text-secondary); }\n@media (max-width: 480px) { .links { gap: 1rem; } }\n```\n\n**Note:** Support link should use `mailto:` or a link to a support page. Privacy and Terms links are internal Next.js links using `href`. Consider using Next.js `<Link>` component for internal navigation.",
+        "testStrategy": "Test: copyright text renders. All three links render with correct text in JA/EN. Privacy link points to /privacy. Terms link points to /terms. Language switch updates link text. Verify footer has role='contentinfo'. Test keyboard navigation through footer links.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create Footer directory structure and CSS module",
+            "description": "Set up the Footer component directory and implement the Footer.module.css file with all required styles including responsive layout.",
+            "dependencies": [],
+            "details": "Create `app/_components/Footer/` directory. Implement `Footer.module.css` with the following styles: `.footer` (border-top, padding, background using CSS variables), `.content` (flexbox column, centered, gap), `.logo` (flex, aligned, bold text), `.links` (flex, wrapping, centered), `.link` (secondary color, font-size-sm, transition on hover), `.copyright` (small, secondary color). Add responsive media query for max-width 480px reducing `.links` gap to 1rem. Ensure all CSS variables reference the design system tokens (--color-border, --color-bg, --color-text, --color-text-secondary, --color-primary, --font-size-lg, --font-size-sm).",
+            "status": "pending",
+            "testStrategy": "Visual inspection of styles in browser. Verify CSS variables are correctly applied. Check responsive behavior at 480px breakpoint."
+          },
+          {
+            "id": 2,
+            "title": "Add footer translations to translation files",
+            "description": "Extend the translations file to include footer-specific keys for both Japanese and English languages.",
+            "dependencies": [],
+            "details": "In `app/_lib/translations.ts` (or wherever translations are defined), add a `footer` key to both `en` and `ja` translation objects. Required keys: `privacy` (e.g., 'Privacy Policy' / 'プライバシーポリシー'), `terms` (e.g., 'Terms of Service' / '利用規約'), `support` (e.g., 'Support' / 'サポート'), `copyright` (e.g., '© 2024 Drive.log. All rights reserved.' / '© 2024 Drive.log. 全著作権所有。'). Ensure the copyright year is dynamic or uses a constant. Update the `getTranslations` return type if TypeScript types need updating.",
+            "status": "pending",
+            "testStrategy": "Unit test that getTranslations('en').footer and getTranslations('ja').footer return all required keys with non-empty string values."
+          },
+          {
+            "id": 3,
+            "title": "Implement Footer component with semantic HTML and Next.js Link",
+            "description": "Build the Footer.tsx 'use client' component with logo, navigation links using Next.js Link for internal routes, and copyright text.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Create `app/_components/Footer/Footer.tsx` with `'use client'` directive. Import: `useLanguage` from `@/_lib/languageContext`, `getTranslations` from `@/_lib/translations`, `Image` from `next/image`, `Link` from `next/link`, and `styles` from `./Footer.module.css`. Use `useLanguage()` to get `lang` and derive `t = getTranslations(lang).footer`. Render: `<footer className={styles.footer} role='contentinfo'>` containing a `.content` div with: (1) `.logo` div with `<Image src='/images/app-icon-placeholder.svg' width={24} height={24} alt='Drive.log' />` and `<span>Drive.log</span>`; (2) `<nav className={styles.links} aria-label='Footer navigation'>` with `<Link href='/privacy'>` for privacy, `<Link href='/terms'>` for terms, and `<a href='mailto:support@drivelog.app'>` for support — all with `className={styles.link}`; (3) `<p className={styles.copyright}>{t.copyright}</p>`. Export as default.",
+            "status": "pending",
+            "testStrategy": "Render component in RTL, verify footer has role='contentinfo', nav has aria-label='Footer navigation', all three links render with correct href values, Image renders with correct src."
+          },
+          {
+            "id": 4,
+            "title": "Create index barrel export for Footer",
+            "description": "Create an index.ts barrel file for the Footer component to enable clean imports throughout the application.",
+            "dependencies": [
+              3
+            ],
+            "details": "Create `app/_components/Footer/index.ts` with `export { default } from './Footer';`. Then integrate the Footer component into the main layout at `app/layout.tsx` or the appropriate page layout file. Import Footer and place it after the main content sections and before the closing `</body>` tag. Ensure the Footer is rendered on all pages that use the root layout.",
+            "status": "pending",
+            "testStrategy": "Verify the Footer renders on the landing page by checking it appears in the DOM. Test that the import path `@/_components/Footer` resolves correctly."
+          },
+          {
+            "id": 5,
+            "title": "Write tests for Footer component",
+            "description": "Implement a comprehensive test suite for the Footer component covering rendering, translations, link targets, and accessibility.",
+            "dependencies": [
+              3,
+              4
+            ],
+            "details": "Create `app/_components/Footer/Footer.test.tsx`. Mock `useLanguage` context to return `{ lang: 'en' }` and `{ lang: 'ja' }` in separate test groups. Test cases: (1) copyright text renders correctly in EN and JA; (2) all three links render with correct translated text in both languages; (3) privacy link (`href='/privacy'`) and terms link (`href='/terms'`) render as Next.js Link components pointing to correct internal routes; (4) support link uses `mailto:support@drivelog.app`; (5) footer element has `role='contentinfo'`; (6) nav element has `aria-label='Footer navigation'`; (7) logo image renders with `alt='Drive.log'`; (8) switching lang from EN to JA updates all link text. Use React Testing Library with `@testing-library/jest-dom` matchers.",
+            "status": "pending",
+            "testStrategy": "Run `jest --testPathPattern=Footer` and verify all test cases pass. Check coverage report shows >90% coverage for Footer.tsx."
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "title": "Landing Page Assembly (`app/page.tsx`)",
+        "description": "Assemble all section components into the main landing page, setting up the LanguageProvider context and section structure.",
+        "status": "pending",
+        "dependencies": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "priority": "high",
+        "details": "**`app/page.tsx`:**\n\nThis should be a Server Component wrapper at the top level, but since all sections need language context, wrap in LanguageProvider.\n\n```typescript\nimport { LanguageProvider } from '@/_lib/languageContext';\nimport Header from '@/_components/Header/Header';\nimport Hero from '@/_components/Hero/Hero';\nimport CoreFeatures from '@/_components/CoreFeatures/CoreFeatures';\nimport FeatureShowcase from '@/_components/FeatureShowcase/FeatureShowcase';\nimport Screenshots from '@/_components/Screenshots/Screenshots';\nimport Pricing from '@/_components/Pricing/Pricing';\nimport DownloadCTA from '@/_components/DownloadCTA/DownloadCTA';\nimport Footer from '@/_components/Footer/Footer';\nimport styles from './page.module.css';\n\nexport default function HomePage() {\n  return (\n    <LanguageProvider>\n      <Header />\n      <main className={styles.main}>\n        <Hero />\n        <CoreFeatures />\n        <FeatureShowcase />\n        <Screenshots />\n        <Pricing />\n        <DownloadCTA />\n      </main>\n      <Footer />\n    </LanguageProvider>\n  );\n}\n```\n\n**`app/page.module.css`:**\n```css\n.main { overflow-x: hidden; }\n```\n\n**Static generation:** Since all components use client-side language switching (no server-side dynamic data), this page is SSG-compatible by default. Verify `generateStaticParams` is not needed.\n\n**Section IDs alignment:**\n- `id=\"about\"` on Hero section\n- `id=\"features\"` on CoreFeatures section  \n- `id=\"pricing\"` on Pricing section\n- `id=\"download\"` on DownloadCTA section\n\n**SEO:** Add page-specific metadata export if needed to override layout metadata.",
+        "testStrategy": "Test: page renders all sections in correct order. Navigation links scroll to correct sections (about, features, pricing, download). Language switcher in header updates all section text. Verify SSG: `pnpm build` creates static HTML. Check Lighthouse score. Verify no client-side JS is required for initial render. Test complete page flow in browser.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create app/page.tsx with LanguageProvider and all section imports",
+            "description": "Implement the main landing page file by importing all section components and wrapping them in the LanguageProvider context, following the specified structure.",
+            "dependencies": [],
+            "details": "Create `app/page.tsx` with the exact structure specified: import LanguageProvider from `@/_lib/languageContext`, import all 8 components (Header, Hero, CoreFeatures, FeatureShowcase, Screenshots, Pricing, DownloadCTA, Footer) from their respective paths under `@/_components/`. Implement `HomePage` as a default export function that returns LanguageProvider wrapping Header, a `<main>` element with className={styles.main}, and Footer. The main element should contain Hero, CoreFeatures, FeatureShowcase, Screenshots, Pricing, and DownloadCTA in that order. Import styles from `./page.module.css`.",
+            "status": "pending",
+            "testStrategy": "Verify the file compiles without TypeScript errors. Run `pnpm dev` and confirm the page loads at `/` without import errors. Check the browser console for any missing module errors."
+          },
+          {
+            "id": 2,
+            "title": "Create app/page.module.css with overflow-x hidden on main",
+            "description": "Create the CSS module file for the main page with the required overflow-x: hidden rule to prevent horizontal scrolling caused by section animations or wide content.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create `app/page.module.css` with a single `.main` class rule: `overflow-x: hidden;`. This prevents horizontal scrollbar appearance from any section that uses translateX animations or has content slightly exceeding viewport width. Verify the CSS module is correctly referenced in `page.tsx` via `import styles from './page.module.css'` and applied as `className={styles.main}` on the `<main>` element.",
+            "status": "pending",
+            "testStrategy": "In the browser, resize the viewport to various widths (375px, 768px, 1280px) and confirm no horizontal scrollbar appears. Use DevTools to inspect the main element and verify the overflow-x: hidden style is applied."
+          },
+          {
+            "id": 3,
+            "title": "Verify section ID alignment with navigation scroll targets",
+            "description": "Confirm that each section component exports the correct HTML id attributes that match the navigation href targets used in the Header component for smooth scroll navigation.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Check that the following section IDs are correctly set in their respective components: Hero renders `<section id='about'>`, CoreFeatures renders `<section id='features'>`, Pricing renders `<section id='pricing'>`, DownloadCTA renders `<section id='download'>`. Cross-reference these IDs with the Header navigation links (e.g., `href='#about'`, `href='#features'`, `href='#pricing'`, `href='#download'`). If any component is missing its id or has a mismatched value, update the component file accordingly. Document any discrepancies found.",
+            "status": "pending",
+            "testStrategy": "Manually click each nav link in the Header and verify the page smoothly scrolls to the corresponding section. Use browser DevTools to inspect the DOM and confirm id attributes are present on the correct section elements."
+          },
+          {
+            "id": 4,
+            "title": "Confirm SSG compatibility and run production build verification",
+            "description": "Verify that the assembled landing page is statically generated by running `pnpm build` and confirming the page produces static HTML output without requiring server-side rendering or dynamic data fetching.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "Run `pnpm build` from the project root and inspect the build output. Confirm that `app/page.tsx` appears as a static route (indicated by the ○ symbol in Next.js build output, not λ for server-side). Verify that `generateStaticParams` is not needed since there are no dynamic route segments. Check that the `.next/server/app/page.html` file is generated. Confirm that all client components (`'use client'`) within the page are properly bundled without causing the page to become a dynamic server route. Review the build output for any warnings about missing static generation.",
+            "status": "pending",
+            "testStrategy": "Run `pnpm build` and check exit code is 0. Inspect Next.js build output table to confirm the root route `/` shows as static. Run `pnpm start` after build and visit the page to confirm it serves correctly from static files."
+          },
+          {
+            "id": 5,
+            "title": "End-to-end page flow verification and SEO metadata review",
+            "description": "Perform a full end-to-end verification of the assembled landing page including section render order, language switching across all sections, and review of page-specific SEO metadata needs.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "details": "Perform the following verification steps: (1) Confirm all 8 components render in the correct visual order: Header → Hero → CoreFeatures → FeatureShowcase → Screenshots → Pricing → DownloadCTA → Footer. (2) Test language switching via the Header language toggle and verify all section text updates simultaneously across all components. (3) Review `app/layout.tsx` for existing metadata export and determine if `app/page.tsx` needs to override with a page-specific `export const metadata` object for title, description, and Open Graph tags. Add page metadata export if needed. (4) Run Lighthouse audit and check for obvious performance or accessibility regressions introduced by the assembly. (5) Verify no duplicate id attributes exist in the DOM.",
+            "status": "pending",
+            "testStrategy": "Manually test language toggle and confirm all visible text updates. Use browser DevTools accessibility panel to check for duplicate IDs. Run Lighthouse in Chrome DevTools on the production build (`pnpm start`) and verify Performance score is not significantly degraded. Check page source for correct meta tags."
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "title": "Privacy Policy Page (`/privacy`)",
+        "description": "Implement the Privacy Policy page with JA/EN language switching, migrating text verbatim from v1 site with simple header + content + footer layout.",
+        "status": "pending",
+        "dependencies": [
+          3,
+          5,
+          6,
+          7,
+          14
+        ],
+        "priority": "medium",
+        "details": "**`app/privacy/page.tsx`:**\n\n```typescript\nimport type { Metadata } from 'next';\nimport { LanguageProvider } from '@/_lib/languageContext';\nimport Header from '@/_components/Header/Header';\nimport Footer from '@/_components/Footer/Footer';\nimport PrivacyContent from './PrivacyContent'; // Client Component for language\nimport styles from './page.module.css';\n\nexport const metadata: Metadata = {\n  title: 'Privacy Policy — Drive.log',\n  description: 'Privacy Policy for Drive.log iOS application.',\n  robots: { index: true, follow: true },\n};\n\nexport default function PrivacyPage() {\n  return (\n    <LanguageProvider>\n      <Header />\n      <main className={styles.main}>\n        <PrivacyContent />\n      </main>\n      <Footer />\n    </LanguageProvider>\n  );\n}\n```\n\n**`PrivacyContent.tsx`** (Client Component, same directory):\n```typescript\n'use client';\nexport default function PrivacyContent() {\n  const { lang } = useLanguage();\n  const t = privacyTranslations[lang]; // from translations.ts\n  return (\n    <article className={styles.article}>\n      <h1>{t.title}</h1>\n      {t.sections.map((section, i) => (\n        <section key={i}>\n          <h2>{section.heading}</h2>\n          {Array.isArray(section.content)\n            ? section.content.map((p, j) => <p key={j}>{p}</p>)\n            : <p>{section.content}</p>\n          }\n        </section>\n      ))}\n    </article>\n  );\n}\n```\n\n**`app/privacy/page.module.css`:**\n```css\n.main { padding-top: 80px; /* header height */ }\n.article {\n  max-width: 768px;\n  margin: 0 auto;\n  padding: 4rem 1.5rem;\n  color: var(--color-text);\n  line-height: 1.8;\n}\n.article h1 { font-size: var(--font-size-3xl); font-weight: 700; margin-bottom: 2rem; }\n.article h2 { font-size: var(--font-size-xl); font-weight: 600; margin: 2rem 0 1rem; }\n.article p { margin-bottom: 1rem; color: var(--color-text-secondary); }\n```\n\n**Critical:** Privacy policy text MUST be migrated verbatim from v1 site. No text modifications allowed. Sections: intro, collected, usage, sharing, storage, rights, security, cookies, children, international, changes, contact.",
+        "testStrategy": "Test: page renders at /privacy. Title shows 'Privacy Policy'. All sections render. Language switch updates text. Text matches v1 site verbatim (string comparison test). Metadata title is set. Page is SSG-compatible. Test with screen reader for proper heading hierarchy (h1, h2). Check no text has been modified.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create Privacy Policy translation data in translations.ts",
+            "description": "Add the complete JA/EN privacy policy translation data to app/_lib/translations.ts, migrating all text verbatim from the v1 site. Must include all 12 sections: intro, collected, usage, sharing, storage, rights, security, cookies, children, international, changes, contact.",
+            "dependencies": [],
+            "details": "In app/_lib/translations.ts, add a `privacyTranslations` export with shape `{ ja: PrivacyTranslation, en: PrivacyTranslation }`. Each translation object must have `title: string` and `sections: Array<{ heading: string; content: string | string[] }>`. Source the exact text from the v1 site for both languages — no paraphrasing or editing. Ensure all 12 sections are present in both languages with matching section order. Define a `PrivacyTranslation` interface in `app/_types/index.ts` to type this structure. The `content` field should be a `string[]` for sections with multiple paragraphs and a `string` for single-paragraph sections.",
+            "status": "pending",
+            "testStrategy": "Write Vitest unit tests: verify `privacyTranslations.ja.sections.length === 12` and same for `en`. Verify each section has a non-empty `heading` and non-empty `content`. Spot-check key verbatim strings against v1 source using string equality assertions. Verify TypeScript compiles without errors."
+          },
+          {
+            "id": 2,
+            "title": "Create app/privacy/page.module.css with legal document styles",
+            "description": "Create the CSS module for the Privacy Policy page providing readable legal document typography, proper spacing, and responsive layout as specified in the implementation details.",
+            "dependencies": [],
+            "details": "Create `app/privacy/page.module.css` with the following rules: `.main { padding-top: 80px; }` to account for fixed header height. `.article { max-width: 768px; margin: 0 auto; padding: 4rem 1.5rem; color: var(--color-text); line-height: 1.8; }`. `.article h1 { font-size: var(--font-size-3xl); font-weight: 700; margin-bottom: 2rem; }`. `.article h2 { font-size: var(--font-size-xl); font-weight: 600; margin: 2rem 0 1rem; }`. `.article p { margin-bottom: 1rem; color: var(--color-text-secondary); }`. All CSS custom properties must reference variables defined in globals.css. Verify responsive behaviour at mobile breakpoints (≤ 768px) — padding should collapse gracefully.",
+            "status": "pending",
+            "testStrategy": "Visual regression: render the page in a browser and verify max-width centering, heading hierarchy sizing, and paragraph line-height at both desktop (1280px) and mobile (375px) viewports. Verify dark mode renders correctly using OS preference toggle."
+          },
+          {
+            "id": 3,
+            "title": "Implement PrivacyContent Client Component",
+            "description": "Create app/privacy/PrivacyContent.tsx as a 'use client' component that reads the current language via useLanguage hook, selects privacyTranslations[lang], and renders the h1/h2/paragraph structure for all sections.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "File: `app/privacy/PrivacyContent.tsx`. Add `'use client'` directive. Import `useLanguage` from `@/_lib/languageContext` and `privacyTranslations` from `@/_lib/translations`. Import `styles` from `./page.module.css`. Render an `<article className={styles.article}>` containing an `<h1>{t.title}</h1>` followed by `t.sections.map((section, i) => <section key={i}><h2>{section.heading}</h2>{Array.isArray(section.content) ? section.content.map((p, j) => <p key={j}>{p}</p>) : <p>{section.content}</p>}</section>)`. Ensure no additional text transforms or filtering are applied to the content — it must pass through as-is from translations.",
+            "status": "pending",
+            "testStrategy": "Unit test with React Testing Library: render PrivacyContent wrapped in a mock LanguageProvider set to 'en' and verify h1 text matches `privacyTranslations.en.title`, all 12 h2 headings are present, and all paragraph texts are rendered. Repeat for 'ja'. Test that switching language prop re-renders with Japanese text."
+          },
+          {
+            "id": 4,
+            "title": "Implement app/privacy/page.tsx Server Component with Metadata",
+            "description": "Create app/privacy/page.tsx as a Next.js Server Component that exports Metadata, wraps the page in LanguageProvider, and composes Header, main with PrivacyContent, and Footer.",
+            "dependencies": [
+              3
+            ],
+            "details": "File: `app/privacy/page.tsx`. Export `metadata: Metadata` with `title: 'Privacy Policy — Drive.log'`, `description: 'Privacy Policy for Drive.log iOS application.'`, and `robots: { index: true, follow: true }`. The default export `PrivacyPage` must be a Server Component (no `'use client'` directive). Import and render: `<LanguageProvider>`, `<Header />`, `<main className={styles.main}><PrivacyContent /></main>`, `<Footer />`. Verify no `useLanguage` or other client hooks are used directly in this file — all interactivity is delegated to PrivacyContent. Confirm the page is SSG-compatible (no dynamic data fetching, no `force-dynamic`).",
+            "status": "pending",
+            "testStrategy": "Integration test: run `next build` and verify /privacy is output as a static HTML file (SSG). Check the built HTML contains the `<title>Privacy Policy — Drive.log</title>` meta tag. Playwright/Cypress e2e: navigate to /privacy, verify page title, h1 presence, and that all 12 section headings render in the DOM."
+          },
+          {
+            "id": 5,
+            "title": "Verify verbatim text fidelity and accessibility of the Privacy Policy page",
+            "description": "Perform a systematic verification that all migrated privacy policy text exactly matches the v1 source, and validate heading hierarchy, screen reader accessibility, and SSG output correctness.",
+            "dependencies": [
+              4
+            ],
+            "details": "1. String comparison audit: extract all section headings and paragraph strings from `privacyTranslations` for both `ja` and `en` and compare character-by-character against the v1 site source (HTML or text dump). Document any discrepancy and correct it. 2. Heading hierarchy check: ensure the page has exactly one `<h1>` and that all section titles use `<h2>` — no skipped levels. 3. Accessibility: run axe-core or Lighthouse accessibility audit on the rendered /privacy page; heading order, color contrast of `--color-text-secondary` on background, and `<article>` landmark must pass. 4. SSG verification: confirm `next build` generates a static `/privacy/index.html` with no server-side runtime required. 5. Language switch smoke test: toggle language button and verify all text updates without page reload.",
+            "status": "pending",
+            "testStrategy": "Automated: Vitest test loads raw translation strings and asserts equality against a fixture file containing v1 text snapshots. Playwright test: navigate to /privacy, toggle language, and assert h1 and first section heading change to the expected Japanese/English strings. Run `pnpm build && grep -r 'Privacy Policy' .next/server/app/privacy` to confirm SSG output."
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "title": "Terms of Service Page (`/terms`)",
+        "description": "Implement the Terms of Service page with JA/EN language switching, migrating text verbatim from v1 site with simple header + content + footer layout.",
+        "status": "pending",
+        "dependencies": [
+          3,
+          5,
+          6,
+          7,
+          14
+        ],
+        "priority": "medium",
+        "details": "**`app/terms/page.tsx`:**\n\nMirror the structure of the Privacy Policy page:\n\n```typescript\nimport type { Metadata } from 'next';\nimport { LanguageProvider } from '@/_lib/languageContext';\nimport Header from '@/_components/Header/Header';\nimport Footer from '@/_components/Footer/Footer';\nimport TermsContent from './TermsContent';\nimport styles from './page.module.css';\n\nexport const metadata: Metadata = {\n  title: 'Terms of Service — Drive.log',\n  description: 'Terms of Service for Drive.log iOS application.',\n  robots: { index: true, follow: true },\n};\n\nexport default function TermsPage() {\n  return (\n    <LanguageProvider>\n      <Header />\n      <main className={styles.main}>\n        <TermsContent />\n      </main>\n      <Footer />\n    </LanguageProvider>\n  );\n}\n```\n\n**`TermsContent.tsx`** (Client Component, same directory):\n```typescript\n'use client';\nexport default function TermsContent() {\n  const { lang } = useLanguage();\n  const t = termsTranslations[lang]; // from translations.ts\n  return (\n    <article className={styles.article}>\n      <h1>{t.title}</h1>\n      {t.sections.map((section, i) => (\n        <section key={i}>\n          <h2>{section.heading}</h2>\n          {Array.isArray(section.content)\n            ? section.content.map((p, j) => <p key={j}>{p}</p>)\n            : <p>{section.content}</p>\n          }\n        </section>\n      ))}\n    </article>\n  );\n}\n```\n\n**`app/terms/page.module.css`:** Same as privacy policy module CSS.\n\n**Terms sections (from v1):** intro, service, subscription, license, prohibited, disclaimer, privacy, changes, governing, contact\n\n**Critical:** Terms text MUST be migrated verbatim from v1 site. No text modifications allowed.",
+        "testStrategy": "Test: page renders at /terms. Title shows 'Terms of Service'. All 10 sections render. Language switch updates text. Text matches v1 site verbatim. Metadata is correct. Page is SSG-compatible. Test heading hierarchy. Verify all sections present: intro, service, subscription, license, prohibited, disclaimer, privacy, changes, governing, contact.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Add termsTranslations to app/_lib/translations.ts",
+            "description": "Migrate verbatim Terms of Service text from v1 site into translations.ts, covering all 10 sections in both Japanese and English: intro, service, subscription, license, prohibited, disclaimer, privacy, changes, governing, contact.",
+            "dependencies": [],
+            "details": "Open the v1 site and copy the exact text for each of the 10 sections without any modification. Add a `termsTranslations` export to `app/_lib/translations.ts` (or a dedicated `app/_lib/termsTranslations.ts`) with the shape `{ ja: { title: string, sections: Array<{ heading: string, content: string | string[] }> }, en: { ... } }`. Each section must use the verbatim wording from the v1 site. Use arrays for paragraphs where the original has multiple paragraphs. Ensure the 10 sections appear in order: intro, service, subscription, license, prohibited, disclaimer, privacy, changes, governing, contact.",
+            "status": "pending",
+            "testStrategy": "Write a Vitest unit test that imports `termsTranslations` and asserts: both `ja` and `en` keys exist; each has a `title` string and a `sections` array of length 10; section headings are non-empty strings; no section has empty content. TypeScript compilation must pass with no errors."
+          },
+          {
+            "id": 2,
+            "title": "Create app/terms/page.module.css mirroring Privacy Policy styles",
+            "description": "Create the CSS module for the Terms of Service page, replicating the same layout styles used by the Privacy Policy page module CSS so the two pages are visually consistent.",
+            "dependencies": [],
+            "details": "Create `app/terms/page.module.css`. Copy or mirror the `.main` and `.article` class definitions from `app/privacy/page.module.css` (or equivalent). Ensure `.main` provides appropriate padding/max-width centering, and `.article` handles heading hierarchy spacing (h1, h2), paragraph line-height, and responsive adjustments. No new design tokens are needed — reuse existing CSS custom properties defined in `globals.css`. If the privacy policy module CSS does not yet exist, define the shared styles first and reference them here.",
+            "status": "pending",
+            "testStrategy": "Visually verify the rendered /terms page matches the layout of /privacy. Check that h1 and h2 headings have correct spacing and that the article content is properly centered with readable line lengths on both desktop and mobile viewports."
+          },
+          {
+            "id": 3,
+            "title": "Implement TermsContent client component (app/terms/TermsContent.tsx)",
+            "description": "Create the TermsContent client component that reads the current language from the LanguageContext and renders all 10 Terms of Service sections using an h1/h2 heading hierarchy.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Create `app/terms/TermsContent.tsx` with `'use client'` directive. Import `useLanguage` from `@/_lib/languageContext` and `termsTranslations` from the translations file. Render an `<article className={styles.article}>` containing an `<h1>{t.title}</h1>` followed by a `.map()` over `t.sections` producing `<section key={i}><h2>{section.heading}</h2>{...}</section>`. For the section content, check `Array.isArray(section.content)`: if true, map each paragraph to a `<p>`; otherwise render a single `<p>`. Import and apply `styles` from `./page.module.css`. Ensure the component has no server-side imports that would break client rendering.",
+            "status": "pending",
+            "testStrategy": "Write a Vitest + Testing Library test that renders TermsContent wrapped in a mock LanguageProvider for both 'ja' and 'en'. Assert: one h1 is present; exactly 10 h2 elements are rendered; switching language updates the visible text; no extra heading levels (h3+) are introduced by this component."
+          },
+          {
+            "id": 4,
+            "title": "Implement app/terms/page.tsx server component with metadata",
+            "description": "Create the Terms of Service page server component that defines Next.js Metadata, wraps the page in LanguageProvider, and composes Header, TermsContent, and Footer.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "Create `app/terms/page.tsx`. Export a `metadata` constant of type `Metadata` with `title: 'Terms of Service — Drive.log'`, `description: 'Terms of Service for Drive.log iOS application.'`, and `robots: { index: true, follow: true }`. Export a default `TermsPage` function (Server Component — no `'use client'` directive) that returns JSX: `<LanguageProvider><Header /><main className={styles.main}><TermsContent /></main><Footer /></LanguageProvider>`. Import all dependencies: `Metadata` from `next`, `LanguageProvider`, `Header`, `Footer`, `TermsContent`, and `styles` from `./page.module.css`. Do not add `'use client'` — this must remain a Server Component for SSG compatibility.",
+            "status": "pending",
+            "testStrategy": "Run `pnpm build` and confirm the /terms route is statically generated (SSG) without errors. Check the generated HTML includes the correct `<title>` tag and meta description. Verify no 'use client' directive is present in page.tsx. Confirm the page renders at /terms in both dev and production builds."
+          },
+          {
+            "id": 5,
+            "title": "Integration verification: verbatim text, language switching, heading structure, and SSG",
+            "description": "Perform end-to-end verification of the /terms page: confirm all 10 sections are present, text matches v1 verbatim, JA/EN language switching works, heading hierarchy is correct, metadata is correct, and the page is SSG-compatible.",
+            "dependencies": [
+              4
+            ],
+            "details": "1. Open /terms in the browser and compare each of the 10 sections (intro, service, subscription, license, prohibited, disclaimer, privacy, changes, governing, contact) side-by-side with the v1 site — no text differences allowed. 2. Click the language toggle in the Header and verify all section headings and body text switch between JA and EN without page reload. 3. Inspect the DOM: confirm one `<h1>` and exactly ten `<h2>` elements, no skipped heading levels. 4. Check `<head>` for correct `<title>` and `<meta name='description'>`. 5. Run `pnpm build` and inspect `.next/server/app/terms/page.html` to confirm static pre-rendering. 6. Run Lighthouse or axe for basic accessibility checks on heading structure.",
+            "status": "pending",
+            "testStrategy": "Automated: Playwright or Vitest browser test navigates to /terms, asserts h1 text, counts 10 h2 elements, clicks language toggle, asserts text change, and checks document title. Manual: side-by-side diff of rendered text vs v1 source for all 10 sections in both languages."
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "title": "Responsive Design and Mobile Optimization",
+        "description": "Audit and refine all component CSS Modules for mobile-first responsive design, ensuring proper layouts at all breakpoints (375px, 768px, 1024px, 1280px+) and touch-friendly interactions.",
+        "status": "pending",
+        "dependencies": [
+          15,
+          16,
+          17
+        ],
+        "priority": "high",
+        "details": "Systematic review and refinement of responsive styles across all components:\n\n1. **Breakpoint system** (add to globals.css as reference):\n   - Mobile: < 640px\n   - Tablet: 640px - 1024px\n   - Desktop: > 1024px\n\n2. **Header mobile audit:**\n   - Hamburger menu smooth animation (CSS transform, not display toggle)\n   - Mobile menu takes full width, proper spacing\n   - Touch targets min 44x44px (WCAG 2.5.5)\n   - Logo text visibility on small screens\n\n3. **Hero mobile audit:**\n   - Single column at mobile\n   - Screenshot scales proportionally\n   - Headline font size scales (clamp): `font-size: clamp(2rem, 5vw, 3rem)`\n   - CTA button full-width on mobile\n\n4. **CoreFeatures mobile:**\n   - 1 column on mobile, 2 on tablet, 3 on desktop\n   - Card padding adjustments\n\n5. **FeatureShowcase mobile:**\n   - All items single",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Header Mobile Audit: Hamburger Animation, Touch Targets, and Mobile Menu Layout",
+            "description": "Refine Header component CSS Module for full mobile compliance: implement smooth hamburger animation using CSS transforms (not display toggle), ensure all touch targets meet WCAG 2.5.5 (min 44x44px), make mobile menu full-width with proper spacing, and ensure logo text visibility on small screens.",
+            "dependencies": [],
+            "details": "In Header.module.css: (1) Hamburger button: use transform: rotate() and scaleY() on the three spans for open/close animation instead of toggling display. Transition: all 0.3s ease. (2) Touch targets: hamburger button min-width/height 44px; nav links in mobile menu min-height 44px with padding. (3) Mobile menu: position fixed or absolute, width: 100vw, left: 0, with padding: 1rem 1.5rem and smooth max-height or translateY transition. (4) Logo text: ensure font-size is readable at 375px, use text-overflow: ellipsis or reduce size with clamp(). (5) Add -webkit-tap-highlight-color: transparent to interactive elements. Verify scroll-triggered .scrolled class still applies backdrop-filter correctly at mobile widths.",
+            "status": "pending",
+            "testStrategy": "Manually test at 375px viewport. Use Chrome DevTools touch emulation. Verify hamburger open/close animation is smooth (no snap). Measure touch target sizes with accessibility inspector. Check WCAG 2.5.5 compliance. Confirm mobile menu spans full width. Test logo visibility at 320px. Run Lighthouse accessibility audit on header."
+          },
+          {
+            "id": 2,
+            "title": "Hero and CoreFeatures Responsive Refinement: clamp() Font Sizing, Single-Column Layout, and Card Grid Breakpoints",
+            "description": "Audit and refine Hero and CoreFeatures CSS Modules for mobile-first responsive design: apply clamp() for fluid typography, enforce single-column hero layout on mobile, make CTA button full-width on mobile, and configure CoreFeatures card grid to transition 1→2→3 columns across breakpoints.",
+            "dependencies": [],
+            "details": "Hero.module.css: (1) Headline: font-size: clamp(2rem, 5vw, 3rem). (2) Description text: clamp(1rem, 2.5vw, 1.25rem). (3) Layout: flex-direction: column at mobile (<640px), row at tablet+. (4) Screenshot image: max-width: 100%, height: auto, proportional scaling. (5) CTA/App Store button: width: 100% at mobile, auto at tablet+. CoreFeatures.module.css: (1) Cards container: CSS Grid with grid-template-columns: 1fr at mobile, repeat(2, 1fr) at 640px, repeat(3, 1fr) at 1024px. (2) Card padding: 1rem on mobile, 1.5rem on tablet, 2rem on desktop. (3) Card gap: 1rem mobile, 1.5rem desktop. Use @media queries consistently matching the breakpoint system (640px, 1024px) defined in globals.css.",
+            "status": "pending",
+            "testStrategy": "Test Hero at 375px, 640px, 768px, 1024px, 1280px viewports. Verify single column at mobile and two-column (text + image) at desktop. Confirm CTA button is full-width at 375px. Check clamp() font scaling smoothly across viewport widths. Test CoreFeatures grid: 1 col at 375px, 2 at 640px, 3 at 1024px. Verify card padding adjustments. Check for horizontal overflow at any breakpoint."
+          },
+          {
+            "id": 3,
+            "title": "FeatureShowcase, Screenshots Carousel, and Pricing Section Responsive Audit",
+            "description": "Audit and fix responsive styles for FeatureShowcase (single-column on mobile), Screenshots carousel (touch-friendly scroll-snap, proper slide widths), and Pricing section (single-column grid on mobile, multi-column on tablet/desktop).",
+            "dependencies": [],
+            "details": "FeatureShowcase.module.css: (1) All items single-column (flex-direction: column or grid: 1fr) at mobile. (2) Feature images/screenshots: max-width: 100%, height: auto. (3) Text/image alternating layout only at tablet+ (640px+). Screenshots.module.css: (1) Carousel container: overflow-x: scroll, scroll-snap-type: x mandatory, -webkit-overflow-scrolling: touch for momentum scrolling. (2) Each slide: scroll-snap-align: start, min-width: 85vw at mobile (to hint at next slide), 320px at tablet+. (3) Remove any fixed pixel widths that break at 375px. (4) Ensure scrollbar is hidden (scrollbar-width: none, ::-webkit-scrollbar { display: none }). Pricing.module.css: (1) Pricing cards: single column at mobile, 2-3 columns at tablet/desktop using CSS Grid. (2) Popular/highlighted card: ensure visual distinction works at all sizes. (3) CTA buttons in pricing cards: full-width on mobile.",
+            "status": "pending",
+            "testStrategy": "Test FeatureShowcase at 375px confirming single column. Test Screenshots carousel touch scroll on iOS/Android emulation, verify scroll-snap snaps to each slide cleanly. Verify slide width hint shows partial next slide at 375px. Test Pricing at 375px (single column), 768px (2 cols), 1280px (3 cols). Check no horizontal overflow. Test carousel keyboard accessibility."
+          },
+          {
+            "id": 4,
+            "title": "Global Breakpoint Documentation and Touch Interaction Polish Across All Components",
+            "description": "Add the canonical breakpoint system to globals.css as CSS custom properties and comments, then apply consistent touch interaction polish (hover state safeguards with @media hover, tap highlight removal, focus-visible styles) across all component CSS Modules.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "globals.css additions: (1) Document breakpoints as CSS comments and optionally as custom properties: --bp-mobile: 640px; --bp-tablet: 1024px. Add a comment block explaining the 3-tier system. (2) Add global touch polish: * { -webkit-tap-highlight-color: transparent; } and ensure :focus-visible outlines are set globally for keyboard users. Touch interaction polish across components: (1) Wrap all :hover rules that add visual effects (scale, color change, shadow) in @media (hover: hover) and (pointer: fine) to prevent sticky hover states on touch devices. (2) For interactive cards (CoreFeatures, Pricing): apply hover transforms only under hover media query. (3) Ensure :focus-visible styles provide clear keyboard focus indicators as fallback. (4) Audit any animation-timeline or scroll-driven animation usage for mobile browser support — add fallbacks. (5) Verify backdrop-filter (header scroll effect) has a fallback background-color for unsupported browsers.",
+            "status": "pending",
+            "testStrategy": "Test on iOS Safari and Android Chrome emulation that hover effects don't stick after tap. Verify keyboard navigation shows focus-visible outlines on all interactive elements. Confirm globals.css contains breakpoint documentation. Check backdrop-filter fallback in Firefox. Run axe or Lighthouse accessibility audit to verify no regressions in focus management."
+          },
+          {
+            "id": 5,
+            "title": "Cross-Browser and Viewport Testing, Lighthouse Audit, and CLS Fixes",
+            "description": "Conduct systematic cross-browser and viewport testing at 375px, 640px, 768px, 1024px, and 1280px breakpoints, run Lighthouse performance and accessibility audits, and fix any Cumulative Layout Shift (CLS) issues identified across all components.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "details": "Testing matrix: Test all components at 375px (iPhone SE), 640px, 768px (iPad mini), 1024px (iPad landscape), 1280px (desktop) in Chrome, Firefox, and Safari (via BrowserStack or local). CLS fixes: (1) All Next.js Image components must have explicit width/height or fill with sized container to prevent layout shift. (2) Hero screenshot: use aspect-ratio container or explicit dimensions. (3) Screenshots carousel: fix slide container height so images don't cause reflow on load. (4) Header: ensure sticky positioning doesn't cause layout shift on first scroll. (5) Font loading: verify next/font usage prevents FOUT/CLS. Lighthouse audit: Run Lighthouse at mobile preset (375px, slow 4G throttling). Target: Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90. Document and fix any issues found. Scroll-snap cross-browser: verify scroll-snap works in Safari iOS (requires -webkit-overflow-scrolling: touch). Check animation-timeline support and add @supports fallbacks.",
+            "status": "pending",
+            "testStrategy": "Run Lighthouse CI in mobile preset and record scores. Verify CLS score < 0.1 in Lighthouse. Use Chrome DevTools Layout Shift Regions overlay to identify and confirm fixes for CLS. Test scroll-snap carousel on real iOS device or BrowserStack Safari iOS. Document test results in a checklist covering all 5 viewports × 3 browsers. Confirm all WCAG 2.5.5 touch target sizes pass automated checks."
+          }
+        ],
+        "testStrategy": ""
+      }
+    ],
+    "metadata": {
+      "created": "2026-02-24T07:09:07.121Z",
+      "updated": "2026-02-24T07:13:08.177Z",
+      "description": "Tasks for master context"
+    }
+  }
+}
