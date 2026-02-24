@@ -2,21 +2,21 @@
   "models": {
     "main": {
       "provider": "openai-compatible",
-      "modelId": "claude-sonnet-4.6",
+      "modelId": "claude-haiku-4.5",
       "maxTokens": 128000,
       "temperature": 0.2,
       "baseURL": "https://api.githubcopilot.com"
     },
     "research": {
       "provider": "openai-compatible",
-      "modelId": "claude-sonnet-4.6",
+      "modelId": "claude-haiku-4.6",
       "maxTokens": 128000,
       "temperature": 0.1,
       "baseURL": "https://api.githubcopilot.com"
     },
     "fallback": {
       "provider": "openai-compatible",
-      "modelId": "claude-sonnet-4.6",
+      "modelId": "claude-haiku-4.6",
       "maxTokens": 128000,
       "temperature": 0.2,
       "baseURL": "https://api.githubcopilot.com"
@@ -45,3 +45,4 @@
     "defaultModel": "grok-4-latest"
   }
 }
+
