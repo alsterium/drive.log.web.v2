@@ -16,7 +16,7 @@ describe("Footer", () => {
 
   it("renders copyright text", () => {
     renderWithProvider();
-    expect(screen.getByText(/© 2025 Drive.log/i)).toBeInTheDocument();
+    expect(screen.getByText(/© 2026 Drive.log/i)).toBeInTheDocument();
   });
 
   it("renders privacy link", () => {

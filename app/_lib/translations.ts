@@ -134,7 +134,7 @@ const translations: Record<Language, Translations> = {
       privacy: "プライバシーポリシー",
       terms: "利用規約",
       support: "サポート",
-      copyright: "© 2025 Drive.log. All rights reserved.",
+      copyright: "© 2026 Drive.log. All rights reserved.",
     },
   },
   en: {
@@ -275,7 +275,7 @@ const translations: Record<Language, Translations> = {
       privacy: "Privacy Policy",
       terms: "Terms of Service",
       support: "Support",
-      copyright: "© 2025 Drive.log. All rights reserved.",
+      copyright: "© 2026 Drive.log. All rights reserved.",
     },
   },
 };
