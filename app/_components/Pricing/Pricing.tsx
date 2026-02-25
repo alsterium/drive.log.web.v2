@@ -22,7 +22,6 @@ export default function Pricing() {
                 <h3 className={styles.planName}>{plan.name}</h3>
                 <div className={styles.priceRow}>
                   <span className={styles.price}>{plan.price}</span>
-                  {plan.period && <span className={styles.period}>/{plan.period}</span>}
                 </div>
                 {plan.trial && <p className={styles.trial}>{plan.trial}</p>}
               </div>

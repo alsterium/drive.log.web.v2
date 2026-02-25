@@ -101,14 +101,13 @@ const translations: Record<Language, Translations> = {
       plans: [
         {
           name: "Free",
-          price: "¥0",
+          price: "無料",
           features: ["ルート記録（3ルートまで）", "基本的な地図表示", "基本的な分析"],
           cta: "無料でダウンロード",
         },
         {
           name: "Premium",
-          price: "¥200",
-          period: "月",
+          price: "有料",
           features: [
             "無制限ルート記録",
             "全エクスポート形式（GPX/KML/CSV/JSON）",
@@ -124,6 +123,7 @@ const translations: Record<Language, Translations> = {
         },
       ],
     },
+
     downloadCta: {
       title: "今すぐDrive.logをダウンロード",
       btn: "App Storeでダウンロード",
@@ -242,14 +242,13 @@ const translations: Record<Language, Translations> = {
       plans: [
         {
           name: "Free",
-          price: "$0",
+          price: "Free",
           features: ["Route recording (up to 3 routes)", "Basic map view", "Basic analytics"],
           cta: "Download for Free",
         },
         {
           name: "Premium",
-          price: "$1.99",
-          period: "month",
+          price: "Paid",
           features: [
             "Unlimited route recording",
             "All export formats (GPX/KML/CSV/JSON)",
@@ -265,6 +264,7 @@ const translations: Record<Language, Translations> = {
         },
       ],
     },
+
     downloadCta: {
       title: "Download Drive.log Now",
       btn: "Download on the App Store",
