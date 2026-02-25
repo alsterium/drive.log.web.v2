@@ -4,7 +4,6 @@ import React from "react";
 import { LanguageProvider, useLanguage } from "@/app/_lib/languageContext";
 import LanguageSwitcher from "@/app/_components/LanguageSwitcher/LanguageSwitcher";
 
-
 const localStorageMock = (() => {
   let store: Record<string, string> = {};
   return {
@@ -97,7 +96,6 @@ describe("LanguageContext", () => {
   });
 
   it("throws error when useLanguage is used outside provider", () => {
-
     const consoleSpy = vi.spyOn(console, "error");
     consoleSpy.mockImplementation(() => {});
 

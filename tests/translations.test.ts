@@ -60,10 +60,12 @@ describe("translations", () => {
 
       it(`${lang}: featureShowcase imageIndexes values are valid`, () => {
         const features = getTranslations(lang).featureShowcase.features;
-        features.forEach((f: { title: string; description: string; imageIndexes: number[] }, i: number) => {
-          expect(f.imageIndexes.length).toBeGreaterThan(0);
-          expect(f.imageIndexes[0]).toBe(i);
-        });
+        features.forEach(
+          (f: { title: string; description: string; imageIndexes: number[] }, i: number) => {
+            expect(f.imageIndexes.length).toBeGreaterThan(0);
+            expect(f.imageIndexes[0]).toBe(i);
+          },
+        );
       });
     });
   });

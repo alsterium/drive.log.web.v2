@@ -26,19 +26,19 @@ pnpm dev
 
 ### スクリプト一覧
 
-| コマンド | 説明 |
-|---|---|
-| `pnpm dev` | Next.js 開発サーバー起動 |
-| `pnpm build` | Next.js プロダクションビルド |
-| `pnpm build:opennext` | OpenNext (Cloudflare) ビルド |
-| `pnpm preview` | OpenNext ローカルプレビュー |
-| `pnpm deploy` | Cloudflare Workers へデプロイ |
-| `pnpm lint` | ESLint 実行 |
-| `pnpm test` | Vitest (watch mode) |
-| `pnpm test:run` | Vitest (single run) |
-| `pnpm typecheck` | TypeScript 型チェック |
-| `pnpm format` | Prettier フォーマット |
-| `pnpm format:check` | Prettier フォーマットチェック |
+| コマンド              | 説明                          |
+| --------------------- | ----------------------------- |
+| `pnpm dev`            | Next.js 開発サーバー起動      |
+| `pnpm build`          | Next.js プロダクションビルド  |
+| `pnpm build:opennext` | OpenNext (Cloudflare) ビルド  |
+| `pnpm preview`        | OpenNext ローカルプレビュー   |
+| `pnpm deploy`         | Cloudflare Workers へデプロイ |
+| `pnpm lint`           | ESLint 実行                   |
+| `pnpm test`           | Vitest (watch mode)           |
+| `pnpm test:run`       | Vitest (single run)           |
+| `pnpm typecheck`      | TypeScript 型チェック         |
+| `pnpm format`         | Prettier フォーマット         |
+| `pnpm format:check`   | Prettier フォーマットチェック |
 
 ## プロジェクト構成
 

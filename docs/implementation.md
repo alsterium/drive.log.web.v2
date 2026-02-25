@@ -17,6 +17,7 @@
 （タスク完了時にここに追記する）
 
 ### FeatureShowcase Implementation
+
 - Date: 2026-02-24
 - Summary: Implemented FeatureShowcase component with alternating layout, responsive design, and tests. Fixed a test environment issue in LanguageProvider.
 - Files changed:

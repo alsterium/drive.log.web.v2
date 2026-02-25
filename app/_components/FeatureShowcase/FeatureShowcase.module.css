@@ -115,7 +115,9 @@
   height: 6px;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.2);
-  transition: background 0.3s ease, transform 0.3s ease;
+  transition:
+    background 0.3s ease,
+    transform 0.3s ease;
 }
 
 .dotActive {

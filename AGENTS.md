@@ -56,6 +56,7 @@ docs/
 ## Architecture Decision Records (ADR)
 
 重要なアーキテクチャ判断は `docs/adr/` にADRとして記録する。
+
 - ファイル名: `NNN-title.md` (例: `001-use-app-router.md`)
 - テンプレート: `docs/adr/000-template.md` を参照。
 
@@ -124,21 +125,21 @@ MCP経由でのブラウザ操作・スナップショット・フォーム操�
 
 ### スキル組み合わせパターン
 
-| シナリオ | カテゴリ | ロードスキル |
-|---|---|---|
-| 新規UIコンポーネント作成 | `visual-engineering` | `["frontend-design", "frontend-ui-ux"]` |
-| UI作成後の動作確認 | `deep` | `["agent-browser"]` or `["playwright"]` |
-| バグ修正（フロントエンド） | `quick` | `["frontend-ui-ux"]` |
-| コミット | `quick` | `["git-master"]` |
-| リベース・履歴整理 | `quick` | `["git-master"]` |
-| E2Eテスト自動化 | `deep` | `["agent-browser", "dev-browser"]` |
-| 外部サイト調査+スクレイピング | `unspecified-low` | `["agent-browser"]` |
+| シナリオ                        | カテゴリ             | ロードスキル                                          |
+| ------------------------------- | -------------------- | ----------------------------------------------------- |
+| 新規UIコンポーネント作成        | `visual-engineering` | `["frontend-design", "frontend-ui-ux"]`               |
+| UI作成後の動作確認              | `deep`               | `["agent-browser"]` or `["playwright"]`               |
+| バグ修正（フロントエンド）      | `quick`              | `["frontend-ui-ux"]`                                  |
+| コミット                        | `quick`              | `["git-master"]`                                      |
+| リベース・履歴整理              | `quick`              | `["git-master"]`                                      |
+| E2Eテスト自動化                 | `deep`               | `["agent-browser", "dev-browser"]`                    |
+| 外部サイト調査+スクレイピング   | `unspecified-low`    | `["agent-browser"]`                                   |
 | 複雑なUI + コミットまで一気通貫 | `visual-engineering` | `["frontend-design", "frontend-ui-ux", "git-master"]` |
 
 ### ブラウザスキル使い分け
 
-| スキル | 用途 | 優先度 |
-|---|---|---|
-| `agent-browser` | ワンショット操作、スクリーンショット、diff比較 | ⚡ 標準（優先） |
-| `playwright` | MCP直接呼び出し、精密な制御 | 必要時のみ |
-| `dev-browser` | 複数スクリプト跨ぎの状態保持、大量スクレイピング | 高度なケースのみ |
+| スキル          | 用途                                             | 優先度           |
+| --------------- | ------------------------------------------------ | ---------------- |
+| `agent-browser` | ワンショット操作、スクリーンショット、diff比較   | ⚡ 標準（優先）  |
+| `playwright`    | MCP直接呼び出し、精密な制御                      | 必要時のみ       |
+| `dev-browser`   | 複数スクリプト跨ぎの状態保持、大量スクレイピング | 高度なケースのみ |

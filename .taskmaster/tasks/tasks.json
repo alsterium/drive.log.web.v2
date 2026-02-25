@@ -17,9 +17,7 @@
         "title": "Create Type Definitions and Translation Data Structure",
         "description": "Define TypeScript types for all page content and create comprehensive translations.ts file with JA/EN translations for landing page, privacy policy, and terms of service.",
         "status": "pending",
-        "dependencies": [
-          19
-        ],
+        "dependencies": [19],
         "priority": "high",
         "details": "1. Create app/_types/index.ts with interfaces:\n   - TranslationObject with language-specific strings\n   - NavigationItem, CoreFeature, Feature, PricingPlan types\n   - ImageAsset type for placeholder paths\n2. Create app/_lib/translations.ts with structure:\n   - Nested object: { ja: { hero: {...}, features: {...}, pricing: {...}, ...}, en: {...} }\n   - Hero section: title, subtitle, description, button text\n   - Core Features (3): names, descriptions, key points\n   - Feature Showcase (6): names, descriptions\n   - Pricing: plan names, features lists, prices, CTAs\n   - Download CTA: headlines, requirements, CTAs\n   - Footer: links, copyright\n   - Navigation: section names\n3. Migrate privacy policy and terms translations from v1 site (maintain exact text)\n4. Export typed translation helper: getTranslation(lang: 'ja' | 'en', key: string)\n5. Ensure all strings are language-switchable via Client Component context",
         "testStrategy": "Verify translations.ts exports correctly with TypeScript. Check all required translation keys exist for JA and EN. Create unit tests for translation helper function. Validate no missing translations in either language.",
@@ -30,9 +28,7 @@
         "title": "Create SVG Placeholder Assets and Image Structure",
         "description": "Generate all required SVG placeholder images matching specifications and organize in /public/images directory for lazy loading and next/image optimization.",
         "status": "pending",
-        "dependencies": [
-          19
-        ],
+        "dependencies": [19],
         "priority": "high",
         "details": "1. Create /public/images directory structure\n2. Generate SVG placeholders with proper dimensions and semantic naming:\n   - app-icon-placeholder.svg (64x64px, blue gradient)\n   - hero-screenshot-placeholder.svg (390x844px, device frame mockup)\n   - feature-{1-6}-placeholder.svg (390x844px each, distinct colors)\n   - screenshot-{1-6}-placeholder.svg (390x844px each, carousel items)\n3. Create reusable SVG template component for consistent placeholder style\n4. Document asset replacement process for production images\n5. Ensure all SVGs include alt text and are optimized for web\n6. Create app/_lib/assets.ts to export asset paths with type safety",
         "testStrategy": "Verify all SVG files exist with correct dimensions. Test SVG renders without errors in browser. Check next/image can optimize all placeholders. Validate file sizes are minimal (<50KB total).",
@@ -43,10 +39,7 @@
         "title": "Build Root Layout with Global Styling and Metadata",
         "description": "Implement app/layout.tsx as Server Component with global CSS import, font configuration, viewport metadata, Open Graph tags, and structured data for SEO.",
         "status": "pending",
-        "dependencies": [
-          19,
-          20
-        ],
+        "dependencies": [19, 20],
         "priority": "high",
         "details": "1. Create app/layout.tsx (Server Component):\n   - Import globals.css\n   - Configure system-ui font (no external font imports initially)\n   - Export metadata object with:\n     - title: 'Drive.log - GPS Route Tracking App'\n     - description: multi-language friendly description\n     - icons: favicon reference\n     - openGraph: og:title, og:description, og:image, og:url\n     - twitter: Twitter Card metadata\n   - Add viewport meta tag: width=device-width, initial-scale=1\n   - Implement html lang attribute (default 'en', user-switchable via JS)\n   - Add structured data (JSON-LD): SoftwareApplication schema with name, description, offers, reviews\n   - Body element with className for potential styling\n2. Ensure layout supports RootLayout children\n3. Configure OpenNext for Cloudflare Workers compatibility",
         "testStrategy": "Run next/image optimization. Check Next.js build outputs metadata correctly. Validate SEO tags with https://metatags.io/. Test viewport settings on mobile devices. Verify JSON-LD schema is valid using schema.org validator.",
@@ -57,9 +50,7 @@
         "title": "Implement Language Switcher Client Component",
         "description": "Create a Client Component for JA/EN language switching with localStorage persistence and context-based state management. Integrate with Header component.",
         "status": "pending",
-        "dependencies": [
-          20
-        ],
+        "dependencies": [20],
         "priority": "high",
         "details": "1. Create app/_components/LanguageSwitcher/LanguageSwitcher.tsx (Client Component with 'use client'):\n   - Use React.createContext + useContext for language state\n   - Initialize language from: localStorage > URL query param > browser lang > 'en' default\n   - Persist language choice to localStorage\n   - Export useLanguage() hook for child components\n2. Create LanguageProvider wrapper component for RootLayout\n3. Implement language-aware URL updates (optional query param ?lang=ja)\n4. Button UI: toggle between 'JA' and 'EN'\n5. Create LanguageSwitcher.module.css with minimal styling\n6. Ensure smooth hydration (no hydration mismatch)\n7. Update window.location.pathname if needed for language switching (or use next/router)",
         "testStrategy": "Test language switch toggles correctly. Verify localStorage persistence across page reloads. Check URL updates appropriately. Validate hydration doesn't cause console errors. Test with React Testing Library: render switcher, click toggle, verify language state changes.",
@@ -70,10 +61,7 @@
         "title": "Build Header Component with Navigation and Sticky Positioning",
         "description": "Create Header component with logo, navigation links, language switcher, mobile hamburger menu, and sticky positioning with backdrop blur on scroll.",
         "status": "pending",
-        "dependencies": [
-          20,
-          23
-        ],
+        "dependencies": [20, 23],
         "priority": "high",
         "details": "1. Create app/_components/Header/Header.tsx (Server Component wrapper with Client sub-components):\n   - Logo section: SVG icon (64x64px) + 'Drive.log' text\n   - Navigation links: About, Features, Pricing, Download (smooth scroll to section IDs)\n   - Language Switcher integration\n   - Mobile hamburger menu (Client Component, toggle state)\n   - Sticky positioning with conditional backdrop-blur on scroll\n2. Create Header.module.css:\n   - header { position: sticky; top: 0; z-index: 100; }\n   - background: transparent initially, backdrop-blur + semi-transparent on scroll\n   - Flexbox layout: logo | nav | switcher\n   - Mobile breakpoint: hide nav, show hamburger\n3. Implement scroll listener in Client Component:\n   - Toggle class on header when scrollY > 50px\n   - Use CSS transitions for smooth backdrop-blur\n4. Mobile menu overlay (fixed, full-screen, fade animation)\n5. Accessibility: semantic nav, aria-labels, keyboard navigation (tab order)\n6. Ensure Section IDs match navigation link hrefs (e.g., #features, #pricing)",
         "testStrategy": "Verify header renders with logo and nav links. Test sticky positioning on scroll. Check mobile hamburger toggle shows/hides menu. Validate language switcher integrates and works. Test keyboard navigation (Tab key). Check scroll listener classes apply correctly with Vitest + React Testing Library.",
@@ -84,10 +72,7 @@
         "title": "Build Landing Page Hero Section",
         "description": "Implement Hero section with headline, description, App Store CTA button, screenshot, and iOS version badge. Language-aware via LanguageSwitcher context.",
         "status": "pending",
-        "dependencies": [
-          20,
-          23
-        ],
+        "dependencies": [20, 23],
         "priority": "high",
         "details": "1. Create app/_components/Hero/Hero.tsx (Server Component wrapper):\n   - Accept language prop from parent\n   - Display translations.hero content (title, subtitle, description)\n   - App Store CTA button: link to https://apps.apple.com/us/app/drive-log/id6748684990\n   - Hero screenshot: next/image with placeholder SVG, 390x844px\n   - iOS 18.5+ badge/label\n2. Create Hero.module.css:\n   - Two-column layout on desktop (text | image)\n   - Single column on mobile (stacked)\n   - Hero container: max-width, center padding\n   - CTA button: blue theme, rounded, hover effects\n   - Screenshot: aspect-ratio: 390 / 844; max-width: 400px\n   - Responsive font sizes (clamp for scaling)\n3. Animation: subtle fade-in on page load (CSS only, no JS libraries)\n4. Accessibility: semantic headings (h1 for main title), alt text for images",
         "testStrategy": "Render Hero component with mock language. Verify headline, description, button render correctly. Check link href points to correct App Store URL. Test responsive layout on mobile (< 768px) and desktop. Validate image loads with next/image. Test language switching updates content.",
@@ -98,10 +83,7 @@
         "title": "Build Core Features Section (3-Column Card Layout)",
         "description": "Implement 3-column card layout showcasing 'One-Tap Recording', 'Advanced Editing', and 'Comprehensive Analytics' with icons, titles, and descriptions.",
         "status": "pending",
-        "dependencies": [
-          20,
-          23
-        ],
+        "dependencies": [20, 23],
         "priority": "medium",
         "details": "1. Create app/_components/CoreFeatures/CoreFeatures.tsx (Server Component):\n   - Accept language prop\n   - Map over 3 core features from translations\n   - Render cards with: icon, title, description, bullet points\n2. Create CoreFeatures.module.css:\n   - Grid layout: 3 columns on desktop, 1 column on mobile\n   - Card styling: border, shadow, rounded corners, hover effect\n   - Responsive: grid-template-columns: repeat(auto-fit, minmax(280px, 1fr))\n   - Icon: 64x64px, centered, blue theme\n   - Typography: h3 for titles, p for descriptions\n3. Icons: Use inline SVG or Unicode symbols (minimize external dependencies)\n4. Accessibility: semantic article elements, alt text for icons",
         "testStrategy": "Render CoreFeatures with EN and JA language. Verify 3 cards display. Check responsive grid layout on mobile/tablet/desktop. Test card hover effects. Validate all translations display correctly. Use React Testing Library to verify DOM structure.",
@@ -112,10 +94,7 @@
         "title": "Build Feature Showcase Section (6 Features with Alternating Layout)",
         "description": "Implement 6-feature showcase with alternating left/right image layout, titles, descriptions. Include 'Export & Share', 'Platform Integration', 'Smart Organization', 'Map Display', 'Real-Time Tracking', and 'Multi-Language Support'.",
         "status": "pending",
-        "dependencies": [
-          20,
-          23
-        ],
+        "dependencies": [20, 23],
         "priority": "medium",
         "details": "1. Create app/_components/FeatureShowcase/FeatureShowcase.tsx (Server Component):\n   - Accept language prop\n   - Map over 6 features from translations\n   - Alternating layout: feature 1 image-right, feature 2 image-left, etc.\n2. Create FeatureShowcase.module.css:\n   - Grid with 2 columns (image, text) alternating\n   - Mobile: single column, stack vertically\n   - Image container: max-width 400px, aspect-ratio 390/844\n   - Text container: padding, flex centering\n   - Use order property or :nth-child selectors to alternate\n3. Responsive: use CSS Grid with auto-placement\n4. Next/Image for all 6 feature screenshots (390x844px placeholders)\n5. Accessibility: semantic section, h2 titles, descriptive alt text",
         "testStrategy": "Verify 6 features render in correct order. Check alternating layout renders correctly on desktop (image alternates left/right). Test mobile layout stacks vertically. Validate all translations load. Check image responsiveness with next/image optimization.",
@@ -126,10 +105,7 @@
         "title": "Build Screenshots Carousel with CSS Scroll-Snap",
         "description": "Implement horizontal scrolling carousel displaying 6 app screenshots with CSS scroll-snap, no auto-play, manual scroll interaction, and touch-friendly design.",
         "status": "pending",
-        "dependencies": [
-          20,
-          21
-        ],
+        "dependencies": [20, 21],
         "priority": "medium",
         "details": "1. Create app/_components/Screenshots/Screenshots.tsx (Server Component):\n   - Render 6 screenshot placeholders (390x844px each)\n   - Horizontal scroll container with scroll-snap-type: x mandatory\n2. Create Screenshots.module.css:\n   - Container: overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory\n   - Items: scroll-snap-align: center; scroll-snap-stop: always\n   - Disable scroll-behavior animation initially (let browser handle naturally)\n   - Each image: aspect-ratio 390/844; min-width: 90vw on mobile, narrower on desktop\n   - Remove scrollbar or style minimally (scrollbar-width: thin)\n3. No JavaScript carousel logic (CSS-only scroll-snap)\n4. Touch-friendly: ensure swipe works on mobile\n5. Accessibility: role='region', aria-label='Screenshots carousel'",
         "testStrategy": "Verify carousel renders 6 images. Test horizontal scroll works on desktop and mobile. Check scroll-snap aligns images correctly. Validate images are centered during scroll. Test no auto-play behavior. Use React Testing Library to verify DOM structure and scrollable container.",
@@ -140,10 +116,7 @@
         "title": "Build Pricing Section with Feature Comparison Table",
         "description": "Implement 2-column pricing comparison (Free vs Premium) with features list, pricing ($1.99/mo or ¥200/mo), trial offer, and responsive table layout.",
         "status": "pending",
-        "dependencies": [
-          20,
-          23
-        ],
+        "dependencies": [20, 23],
         "priority": "medium",
         "details": "1. Create app/_components/Pricing/Pricing.tsx (Server Component):\n   - Accept language prop\n   - Render 2-column table: Free Plan | Premium Plan\n   - Free: 3-route limit, basic map, basic analytics\n   - Premium: unlimited routes, all exports, advanced editing, widgets, Siri shortcuts, Live Activity, advanced analytics, tags, 14-day trial\n   - Pricing text: ¥200/month (JA), $1.99/month (EN)\n2. Create Pricing.module.css:\n   - Table or grid layout: 2 columns on desktop, stacked on mobile\n   - Featured column (Premium): highlight with background, larger CTA\n   - CTA buttons: 'Download Now' with App Store link\n   - Feature list: checkmarks for included features, X or strikethrough for excluded\n3. Responsive: grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) on mobile\n4. Accessibility: semantic table/section, clear feature list structure",
         "testStrategy": "Render Pricing with EN and JA. Verify 2 plans display with correct features. Check prices display correctly per language. Test mobile responsive layout. Validate CTA buttons link correctly. Check feature list renders with proper visual indicators.",
@@ -154,14 +127,7 @@
         "title": "Build Download CTA and Footer Components, Assemble Landing Page",
         "description": "Create Download CTA section, Footer with links and copyright, then assemble full landing page (app/page.tsx) combining all sections with proper IDs for navigation. Configure SSG and ensure < 100KB JS bundle.",
         "status": "pending",
-        "dependencies": [
-          24,
-          25,
-          26,
-          27,
-          28,
-          29
-        ],
+        "dependencies": [24, 25, 26, 27, 28, 29],
         "priority": "high",
         "details": "1. Create app/_components/DownloadCTA/DownloadCTA.tsx (Server Component):\n   - Headline: 'Download Drive.log Now'\n   - App Store CTA button (link: https://apps.apple.com/us/app/drive-log/id6748684990)\n   - iOS requirement badge: 'Requires iOS 18.5 or later'\n   - Create DownloadCTA.module.css: centered layout, large button\n\n2. Create app/_components/Footer/Footer.tsx (Server Component):\n   - Copyright: '© 2025 Drive.log. All rights reserved.'\n   - Links: Privacy Policy (/privacy), Terms of Service (/terms), Support\n   - Language-aware translations\n   - Create Footer.module.css: flex layout, dark background (or themed)\n\n3. Create app/page.tsx (Server Component):\n   - Initialize language from query param or default to 'en'\n   - Wrap page in LanguageProvider context\n   - Assemble sections with section IDs:\n     - <Header id=\"header\" />\n     - <Hero id=\"about\" />\n     - <CoreFeatures id=\"features\" />\n     - <FeatureShowcase />\n     - <Screenshots />\n     - <Pricing id=\"pricing\" />\n     - <DownloadCTA id=\"download\" />\n     - <Footer />\n   - Create page.module.css for page-level layout\n\n4. Optimize bundle:\n   - Ensure all components are Server Components (no 'use client' unless necessary)\n   - LanguageSwitcher is only Client Component\n   - Verify Next.js build generates static HTML\n   - Check pnpm build output for JS bundle size (target: < 100KB)\n   - Use next/dynamic if needed for code splitting\n\n5. Verify SSG: ensure next build outputs .next/server/app/page.html",
         "testStrategy": "Run `pnpm build` and verify all pages generate as static. Check bundle size with `next-bundle-analyzer` (target < 100KB JS). Test page renders with both languages. Verify section IDs enable smooth anchor navigation. Validate Lighthouse performance (target > 90). Test full page on mobile/tablet/desktop.",
