@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/app/_lib/languageContext";
 import { getTranslations } from "@/app/_lib/translations";
 import type { ShowcaseFeature } from "@/app/_types";
@@ -15,6 +15,8 @@ interface FeatureItemProps {
 function FeatureItem({ feature, index }: FeatureItemProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [visible, setVisible] = useState(true);
+  const [inView, setInView] = useState(false);
+  const itemRef = useRef<HTMLDivElement>(null);
 
   const imageCount = feature.imageIndexes.length;
 
@@ -32,10 +34,29 @@ function FeatureItem({ feature, index }: FeatureItemProps) {
     return () => clearInterval(timer);
   }, [imageCount]);
 
+
+  useEffect(() => {
+    const el = itemRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.unobserve(el);
+        }
+      },
+      { threshold: 0.15 },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const imageIndex = feature.imageIndexes[currentImageIndex];
 
   return (
-    <div className={`${styles.item} ${index % 2 === 1 ? styles.reversed : ""}`}>
+    <div ref={itemRef} className={`${styles.item} ${index % 2 === 1 ? styles.reversed : ""} ${inView ? styles.itemVisible : ""}`}>
       <div className={styles.imageColumn}>
         <div className={styles.imageWrap}>
           <div className={styles.screen}>
