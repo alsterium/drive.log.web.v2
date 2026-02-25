@@ -22,7 +22,22 @@ export default function Hero() {
             rel="noopener noreferrer"
             aria-label={t.downloadBtn}
           >
-            {t.downloadBtn}
+            <Image
+              src="/images/black.svg"
+              alt={t.downloadBtn}
+              width={160}
+              height={54}
+              className={styles.badgeLight}
+              priority
+            />
+            <Image
+              src="/images/white.svg"
+              alt={t.downloadBtn}
+              width={160}
+              height={54}
+              className={styles.badgeDark}
+              priority
+            />
           </a>
           <p className={styles.badge}>{t.badge}</p>
         </div>

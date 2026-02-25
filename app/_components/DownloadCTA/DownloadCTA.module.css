@@ -44,20 +44,28 @@
 }
 .btn {
   display: inline-block;
-  background: white;
-  color: #000000;
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-  padding: 1rem 2.5rem;
-  border-radius: var(--border-radius-xl);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+  line-height: 0;
+  border-radius: var(--border-radius-sm);
+  overflow: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .btn:hover {
+  opacity: 0.85;
   transform: translateY(-2px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+/* DownloadCTA は常に暗い背景 → white.svg のみ表示 */
+.badgeWhite {
+  display: block;
+  width: 220px;
+  height: auto;
+}
+.badgeBlack {
+  display: none;
+  width: 220px;
+  height: auto;
 }
 @media (max-width: 768px) {
   .title {

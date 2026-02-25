@@ -1,15 +1,12 @@
 "use client";
-
+import Image from "next/image";
 import { useLanguage } from "@/app/_lib/languageContext";
 import { getTranslations } from "@/app/_lib/translations";
 import styles from "./DownloadCTA.module.css";
-
 const APP_STORE_URL = "https://apps.apple.com/us/app/drive-log/id6748684990";
-
 export default function DownloadCTA() {
   const { lang } = useLanguage();
   const t = getTranslations(lang).downloadCta;
-
   return (
     <section id="download" className={styles.section}>
       <div className="container">
@@ -26,7 +23,20 @@ export default function DownloadCTA() {
             rel="noopener noreferrer"
             aria-label={t.btn}
           >
-            {t.btn}
+            <Image
+              src="/images/white.svg"
+              alt={t.btn}
+              width={160}
+              height={54}
+              className={styles.badgeWhite}
+            />
+            <Image
+              src="/images/black.svg"
+              alt={t.btn}
+              width={160}
+              height={54}
+              className={styles.badgeBlack}
+            />
           </a>
         </div>
       </div>
