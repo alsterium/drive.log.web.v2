@@ -22,42 +22,42 @@ const translations: Record<Language, Translations> = {
         {
           title: "シンプルな操作体系",
           description: "ルートを記録することを主眼に置き、可能な限りシンプルなUIで各種操作を行えるようにしました。",
-          imageIndexes: [0],
+          imageIndexes: [0,1],
         },
         {
           title: "バックグラウンド対応",
           description:
             "バックグラウンドでの正確な記録を実現。アプリを開かなくても長時間記録し続けることができます。",
-          imageIndexes: [1],
+          imageIndexes: [2],
         },
         {
           title: "ウィジット&Live Activity対応",
           description: "ウィジットからの各種操作に対応。アプリを開いて操作しなくても素早く記録を開始・停止できます。Live Activityに対応しており、主要な統計情報をアプリを開かずとも確認できます。",
-          imageIndexes: [2],
+          imageIndexes: [3],
         },
         {
           title: "見やすい記録済みデータ閲覧画面",
           description:
             "記録したルートはルートごとに統計情報や記録されたルートを閲覧することができます。速度カラーリングによるルート表示や、記録されたルートの統計情報をグラフとして閲覧できるようになっています。",
-          imageIndexes: [3],
+          imageIndexes: [4,5,6],
         },
         {
           title: "プラットフォーム統合",
           description:
             "ショートカット機能に対応。iOSとシームレスに連携し、アイディア次第で高度なコントロールフローの構築が可能です。",
-          imageIndexes: [4],
+          imageIndexes: [7],
         },
         {
           title: "エクスポート & 共有",
           description:
             "GPX、KML、CSV、JSONなど多様な形式でデータをエクスポート。データ削減オプションでファイルサイズも最適化できます。",
-          imageIndexes: [5],
+          imageIndexes: [8,9],
         },
         {
           title: "多言語対応",
           description:
             "日本語、英語、簡体中国語、繁体中国語の4言語に対応。世界中のドライバーに最適な体験を提供します。",
-          imageIndexes: [6],
+          imageIndexes: [10,11,12,13],
         },
       ],
     },
@@ -191,42 +191,42 @@ const translations: Record<Language, Translations> = {
         {
           title: "Simple Interface",
           description: "Focused on route recording, with a clean UI that keeps every action straightforward.",
-          imageIndexes: [0],
+          imageIndexes: [0,1],
         },
         {
           title: "Background Recording",
           description:
             "Accurate recording continues in the background. Keep logging for hours without ever opening the app.",
-          imageIndexes: [1],
+          imageIndexes: [2],
         },
         {
           title: "Widgets & Live Activity",
           description: "Control recording directly from a widget\u2014no need to open the app. Live Activity support lets you check key stats at a glance from the Lock Screen or Dynamic Island.",
-          imageIndexes: [2],
+          imageIndexes: [3],
         },
         {
           title: "Clear Route History",
           description:
             "Browse recorded routes with per-route stats and detailed map views. Speed-colored routes and graph-based analytics make your data easy to read.",
-          imageIndexes: [3],
+          imageIndexes: [4,5,6],
         },
         {
           title: "Platform Integration",
           description:
             "Supports Siri Shortcuts for seamless iOS integration. Build advanced control flows limited only by your imagination.",
-          imageIndexes: [4],
+          imageIndexes: [7],
         },
         {
           title: "Export & Share",
           description:
             "Export your data in GPX, KML, CSV, or JSON formats. Optimize file size with data reduction options.",
-          imageIndexes: [5],
+          imageIndexes: [8,9],
         },
         {
           title: "Multilingual Support",
           description:
             "Available in Japanese, English, Simplified Chinese, and Traditional Chinese for drivers worldwide.",
-          imageIndexes: [6],
+          imageIndexes: [10,11,12,13],
         },
       ],
     },
