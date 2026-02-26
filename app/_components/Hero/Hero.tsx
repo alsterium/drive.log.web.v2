@@ -43,14 +43,9 @@ export default function Hero() {
         </div>
         <div className={styles.screenshot}>
           <div className={styles.screen}>
-            <Image
-              src="/images/hero.webp"
-              alt="Drive.log app screenshot"
-              width={390}
-              height={844}
-              priority
-              className={styles.screenshotImg}
-            />
+            <video autoPlay loop muted playsInline className={styles.screenshotVideo}>
+              <source src="/images/hero.webm" type="video/webm" />
+            </video>
           </div>
         </div>
       </div>

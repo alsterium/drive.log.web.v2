@@ -128,10 +128,16 @@
   border-radius: 0 4px 4px 0;
 }
 
-.screenshotImg {
+.screenshotVideo {
   display: block;
   max-width: 100%;
   height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screenshotVideo {
+    display: none;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
