@@ -1,5 +1,5 @@
 # プロジェクト名を変更すること
-name = "my-opennext-app"
+name = "drive-log-web"
 main = ".open-next/worker.js"
 compatibility_date = "2026-01-02"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
