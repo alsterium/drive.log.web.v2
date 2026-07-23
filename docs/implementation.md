@@ -16,6 +16,13 @@
 
 （タスク完了時にここに追記する）
 
+### T23 - Language Switcher hydration fix
+
+- Date: 2026-07-23
+- Summary: Made the initial language render deterministic for SSR and applied localStorage preferences only after hydration.
+- Files changed: `app/_lib/languageContext.tsx`, `tests/languageSwitcher.test.tsx`, `docs/research/T23.md`
+- Notes: The language test now verifies that a persisted preference is applied after mounting. The hydration warning's injected `data-__host_prefix_...` attribute should be checked with browser extensions disabled if it persists.
+
 ### T19 - Project Setup: dependency maintenance
 
 - Date: 2026-07-22

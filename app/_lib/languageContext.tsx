@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import { createContext, startTransition, useContext, useEffect, useState, type ReactNode } from "react";
 import { Language } from "@/app/_types/index";
 
 type LanguageContextType = {
@@ -17,14 +17,16 @@ export function LanguageProvider({
   children: ReactNode;
   initialLang?: Language;
 }) {
-  const [lang, setLang] = useState<Language>(() => {
-    if (typeof window === "undefined" || (process.env.NODE_ENV === "test" && initialLang)) {
-      return initialLang || "ja";
-    }
+  const [lang, setLang] = useState<Language>(initialLang || "ja");
+
+  useEffect(() => {
+    if (process.env.NODE_ENV === "test" && initialLang) return;
 
     const storedLang = localStorage.getItem("lang");
-    return storedLang === "ja" || storedLang === "en" ? storedLang : initialLang || "ja";
-  });
+    if (storedLang === "ja" || storedLang === "en") {
+      startTransition(() => setLang(storedLang));
+    }
+  }, [initialLang]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {

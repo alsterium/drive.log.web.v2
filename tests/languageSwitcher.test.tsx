@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, renderHook } from "@testing-library/react";
+import { render, screen, fireEvent, renderHook, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import React from "react";
 import { LanguageProvider, useLanguage } from "@/app/_lib/languageContext";
@@ -43,7 +43,7 @@ describe("LanguageContext", () => {
     expect(screen.getByText("Current: ja")).toBeInTheDocument();
   });
 
-  it("loads language from localStorage if valid", () => {
+  it("applies a valid language stored in localStorage after mounting", async () => {
     localStorageMock.getItem.mockReturnValue("en");
 
     const TestComponent = () => {
@@ -57,7 +57,9 @@ describe("LanguageContext", () => {
       </LanguageProvider>,
     );
 
-    expect(screen.getByText("Current: en")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText("Current: en")).toBeInTheDocument();
+    });
   });
 
   it("ignores invalid language in localStorage", () => {
