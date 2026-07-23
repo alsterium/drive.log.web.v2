@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { Language } from "@/app/_types/index";
 
 type LanguageContextType = {
@@ -14,21 +14,17 @@ export function LanguageProvider({
   children,
   initialLang,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   initialLang?: Language;
 }) {
-  const [lang, setLang] = useState<Language>(initialLang || "ja");
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      // In tests, if initialLang is explicitly provided, we skip localStorage to respect the prop.
-      // Otherwise (if initialLang is undefined), we check localStorage as usual.
-      if (process.env.NODE_ENV === "test" && initialLang) return;
-      const storedLang = localStorage.getItem("lang");
-      if (storedLang === "ja" || storedLang === "en") {
-        setLang(storedLang);
-      }
+  const [lang, setLang] = useState<Language>(() => {
+    if (typeof window === "undefined" || (process.env.NODE_ENV === "test" && initialLang)) {
+      return initialLang || "ja";
     }
-  }, [initialLang]);
+
+    const storedLang = localStorage.getItem("lang");
+    return storedLang === "ja" || storedLang === "en" ? storedLang : initialLang || "ja";
+  });
 
   useEffect(() => {
     if (typeof window !== "undefined") {

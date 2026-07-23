@@ -42,7 +42,6 @@ describe("FeatureShowcase", () => {
 
   it('has id="showcase" on section', () => {
     const { container } = renderWithProvider();
-    // eslint-disable-next-line testing-library/no-node-access
     const section = container.querySelector("section#showcase");
     expect(section).toBeInTheDocument();
   });

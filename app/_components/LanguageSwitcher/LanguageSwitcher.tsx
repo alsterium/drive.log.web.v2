@@ -1,9 +1,7 @@
 "use client";
 
-import React from "react";
 import { useLanguage } from "@/app/_lib/languageContext";
 import styles from "./LanguageSwitcher.module.css";
-import { Language } from "@/app/_types/index";
 
 export default function LanguageSwitcher() {
   const { lang, setLang } = useLanguage();

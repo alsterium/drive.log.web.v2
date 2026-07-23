@@ -16,6 +16,13 @@
 
 （タスク完了時にここに追記する）
 
+### T19 - Project Setup: dependency maintenance
+
+- Date: 2026-07-22
+- Summary: Updated direct pnpm dependencies to the latest compatible releases and refreshed the lockfile. Updated test infrastructure and stale expectations so the current video-based hero and multi-image showcase are verified.
+- Files changed: `package.json`, `pnpm-lock.yaml`, `docs/research/T19.md`, test files, and small lint-safe component cleanups.
+- Notes: TypeScript 7, ESLint 10, and `@vitejs/plugin-react` 6 remain intentionally excluded because their current peer ranges conflict with the installed ESLint/TypeScript/Vite graph. All verification commands passed; lint has 11 non-failing warnings in existing `next/image` test mocks.
+
 ### FeatureShowcase Implementation
 
 - Date: 2026-02-24

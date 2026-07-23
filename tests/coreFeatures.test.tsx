@@ -42,7 +42,6 @@ describe("CoreFeatures", () => {
 
   it('has id="features" on section element', () => {
     renderWithProvider();
-    // eslint-disable-next-line testing-library/no-node-access
     const section = document.getElementById("features");
     expect(section).toBeInTheDocument();
   });
